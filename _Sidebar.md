@@ -1,4 +1,4 @@
-# Sidebar (Wiki 侧边栏)
+# 目录
 
 - [ ] [Home](Home)
 - [ ] [核心模式详解](Core-Proxy-Modes)
