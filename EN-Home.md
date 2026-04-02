@@ -1,0 +1,24 @@
+[中文](Home) | [English](EN-Home) | [Русский](RU-Home)
+
+# Welcome to SniShaper Wiki
+
+SniShaper is a local proxy tool designed specifically for complex network environments. It integrates a variety of technologies, including ECH Injection, TLS-RF Fragmentation, QUIC Connection Rebuilding, and Lightweight Server Mode Relay.
+
+## Quick Start
+
+### 1. Installation and Run
+Download the latest version and run `snishaper.exe`.
+
+### 2. Certificate Reinstallation
+In the main interface, click "Certificate Management" -> "Click to Reinstall Certificate".
+
+### 3. Start
+The software provides a rich set of official rules. You can also customize your own rules in the Rule settings, then click "Start Proxy".
+
+## Documentation Sections
+
+- [Core Proxy Modes](EN-Core-Proxy-Modes): In-depth look at TLS-RF, QUIC, and Server modes.
+- [Custom Rules Guide](EN-Custom-Rules-Guide): Learn how to develop targeted rules.
+- [GUI Configuration](EN-GUI-Configuration): Master system priority and GUI configuration tips.
+- [Server Deployment](EN-Server-Deployment): Set up your own Server node on CF Workers or VPS.
+- [FAQ](EN-FAQ): Troubleshooting common issues.

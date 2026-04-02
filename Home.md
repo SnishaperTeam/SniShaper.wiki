@@ -1,3 +1,5 @@
+[中文](Home) | [English](EN-Home) | [Русский](RU-Home)
+
 # 欢迎使用 SniShaper Wiki
 
 SniShaper 是一款专为复杂网络环境设计的本地代理工具。它集成了多种技术，包括 **ECH 注入**、**TLS-RF 分片**、**QUIC 重建连接** 以及 **Server模式轻量中转**。

@@ -1,3 +1,5 @@
+[中文](Home) | [English](EN-Home) | [Русский](RU-Home)
+
 # 规则自定义指南 (Custom Rules Guide)
 
 当内置规则无法满足需求，或目标网站收紧了策略时，你可以通过以下步骤手动优化规则。

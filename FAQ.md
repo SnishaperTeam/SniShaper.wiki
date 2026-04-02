@@ -1,3 +1,5 @@
+[中文](Home) | [English](EN-Home) | [Русский](RU-Home)
+
 # 常见问题与排障 (FAQ & Troubleshooting)
 
 本页面汇总了用户在使用过程中最常遇到的问题及其解决方法。
@@ -13,16 +15,8 @@
 *   **检查代理状态**：主界面是否已点击「启动代理」。
 
 ### 3. 上游 IP 池 (Cloudflare Pool) 无法更新？
-*   **可能原因**：本地 DNS 无法解析优选 IP 的 API 源，或网络环境极差导致的超时。
-*   **排查方案**：
-    1.  在「设置」中尝试手动点击「强制更新优选 IP」。
-    2.  检查后端日志是否存在 `[Cloudflare] Fetch failed` 报错。
+*   **联通性检查**：检查你的网络环境是否能触达 Cloudflare 边缘 IP，或是否被 ISP 封锁了 DoH。
+*   **手动重置**：尝试清理本地缓有的 IP 池重新运行优选。
 
-### 4. 软件无法启动或端口占用？
-*   **报错详情**：`bind: address already in use`。
-*   **解决方案**：默认占用 `8080` 端口。请检查是否有旧版 SniShaper、其他代理（如 Fiddler/Charles）或开发环境占用了该端口。可在「设置」中修改监听端口。
-
----
-
-> [!NOTE]
-> 持续收录中。如需提交 Bug 或规则改进，请前往 [GitHub Issues](https://github.com/coolapijust/snishaper/issues) 反馈。
+### 4. 高级 ECH 不兼容？
+*   **支持范围**：并非所有网站都支持 ECH。如果你优化了 IP 依然无法稳定访问，请尝试切换 MITM 或 Server 模式。
