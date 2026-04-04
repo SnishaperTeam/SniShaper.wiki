@@ -31,7 +31,7 @@ Currently, three Auto Routing modes are supported:
 *   **Prerequisite**: WARP must be started and successfully connected in the software.
 
 ## 3. Server Fallback Mode
-**Highest connection priority, simulating real user browsing**
+**Suitable for scenarios where more usage of Server is desired**
 
 *   **Workflow**:
     1.  Basic process is consistent with "Default Mode."
