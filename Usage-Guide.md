@@ -19,7 +19,7 @@ MITM、QUIC 等模式需要本地代理终止 TLS 并重新签发证书，因此
 - CLI：`snishaper ca install`（需要管理员 / root）。
 
 > [!NOTE]
-> 仅使用 Transparent / TLS-RF / Server 等不需要解密流量的模式时，可以跳过此步。
+> 仅使用 Transparent / TLS-RF 等不需要解密流量的模式时，可以跳过此步。
 
 ## 3. 启动代理
 
@@ -39,7 +39,7 @@ MITM、QUIC 等模式需要本地代理终止 TLS 并重新签发证书，因此
 
 ## 5. 代理模式
 
-SniShaper 为每个站点组提供 6 种模式，完整原理见 [核心模式详解](Core-Proxy-Modes)：
+SniShaper 为每个站点组提供 5 种模式，完整原理见 [核心模式详解](Core-Proxy-Modes)：
 
 | 模式 | 一句话说明 |
 |---|---|
@@ -47,8 +47,7 @@ SniShaper 为每个站点组提供 6 种模式，完整原理见 [核心模式�
 | MITM | 本地终止 TLS，以自定义 SNI / ECH 重新握手，可做域前置 |
 | QUIC | 出站转 HTTP/3 直连重放，利用 ClientHello scrambling |
 | TLS-RF | TLS 握手分片 + 精准点位切割 + 时延干扰 |
-| Server | 经自建节点（CF Workers / VPS）无特征中转，见 [服务端部署](Server-Deployment) |
-| WARP | 拉起 Cloudflare WARP 获取干净 IP（与 ECH / CF 优选不兼容） |
+| Migration | TLS 1.2 会话恢复，连接被重置时无需重新握手 |
 
 ## 6. 智能分流
 

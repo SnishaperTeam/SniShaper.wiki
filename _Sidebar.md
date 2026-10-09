@@ -9,7 +9,6 @@
 - [ ] [规则自定义指南](Custom-Rules-Guide)
 - [ ] [界面配置指南](GUI-Configuration)
 - [ ] [证书重新安装](Installation-Certificate)
-- [ ] [服务端部署](Server-Deployment)
 - [ ] [代码结构](Code-Structure)
 - [ ] [常见问题与排障](FAQ)
 
@@ -24,7 +23,6 @@
 - [ ] [Custom Rules Guide](EN-Custom-Rules-Guide)
 - [ ] [GUI Configuration](EN-GUI-Configuration)
 - [ ] [Certificate Installation](EN-Installation-Certificate)
-- [ ] [Server Deployment](EN-Server-Deployment)
 - [ ] [Code Structure](EN-Code-Structure)
 - [ ] [FAQ](EN-FAQ)
 
@@ -37,5 +35,4 @@
 - [ ] [Настройка правил](RU-Custom-Rules-Guide)
 - [ ] [Настройка интерфейса](RU-GUI-Configuration)
 - [ ] [Установка сертификата](RU-Installation-Certificate)
-- [ ] [Развертывание сервера](RU-Server-Deployment)
 - [ ] [FAQ](RU-FAQ)

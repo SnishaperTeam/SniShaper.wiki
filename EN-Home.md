@@ -2,7 +2,7 @@
 
 # Welcome to SniShaper Wiki
 
-SniShaper is a local proxy tool designed specifically for complex network environments. It integrates a variety of technologies, including ECH Injection, TLS-RF Fragmentation, QUIC Connection Rebuilding, and Lightweight Server Mode Relay.
+SniShaper is a local proxy tool designed specifically for complex network environments. It integrates a variety of technologies, including ECH Injection, TLS-RF Fragmentation, QUIC Connection Rebuilding, and TLS 1.2 Session Resumption.
 
 ## Quick Start
 
@@ -20,8 +20,7 @@ The software provides a rich set of official rules. You can also customize your 
 - [Usage Guide](EN-Usage-Guide): Complete walkthrough from installation to advanced features.
 - [CLI Reference](EN-CLI-Reference): Every command of the cross-platform CLI and TUI.
 - [Code Structure](EN-Code-Structure): Repository layout and data flow for contributors.
-- [Core Proxy Modes](EN-Core-Proxy-Modes): In-depth look at TLS-RF, QUIC, and Server modes.
+- [Core Proxy Modes](EN-Core-Proxy-Modes): In-depth look at TLS-RF, QUIC, and Migration modes.
 - [Custom Rules Guide](EN-Custom-Rules-Guide): Learn how to develop targeted rules.
 - [GUI Configuration](EN-GUI-Configuration): Master system priority and GUI configuration tips.
-- [Server Deployment](EN-Server-Deployment): Set up your own Server node on CF Workers or VPS.
 - [FAQ](EN-FAQ): Troubleshooting common issues.

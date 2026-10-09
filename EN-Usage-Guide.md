@@ -19,7 +19,7 @@ MITM, QUIC and similar modes terminate TLS locally and re-issue certificates, so
 - CLI: `snishaper ca install` (requires admin / root).
 
 > [!NOTE]
-> You can skip this step if you only use modes that do not decrypt traffic (Transparent / TLS-RF / Server, etc.).
+> You can skip this step if you only use modes that do not decrypt traffic (Transparent / TLS-RF, etc.).
 
 ## 3. Start the Proxy
 
@@ -39,7 +39,7 @@ Note: enabling TUN first turns off the system proxy set by SniShaper, and disabl
 
 ## 5. Proxy Modes
 
-SniShaper offers 6 modes per site group. Full details in [Core Proxy Modes](EN-Core-Proxy-Modes):
+SniShaper offers 5 modes per site group. Full details in [Core Proxy Modes](EN-Core-Proxy-Modes):
 
 | Mode | One-liner |
 |---|---|
@@ -47,8 +47,7 @@ SniShaper offers 6 modes per site group. Full details in [Core Proxy Modes](EN-C
 | MITM | Terminates TLS locally, re-handshakes with custom SNI / ECH; enables domain fronting |
 | QUIC | Re-emits outbound as HTTP/3 with ClientHello scrambling |
 | TLS-RF | TLS handshake fragmentation with precise cut points and timing perturbation |
-| Server | Featureless relay through your own node (CF Workers / VPS) — see [Server Deployment](EN-Server-Deployment) |
-| WARP | Brings up Cloudflare WARP for a clean IP (incompatible with ECH / CF IP pool) |
+| Migration | TLS 1.2 session resumption — no fresh handshake after a connection reset |
 
 ## 6. Smart Routing
 

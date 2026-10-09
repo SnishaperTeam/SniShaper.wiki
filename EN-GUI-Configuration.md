@@ -10,7 +10,7 @@ SniShaper aims to provide a zero-configuration experience through a modern GUI. 
 
 ### 2. Rule Management
 - **Intelligent Priority System**: SniShaper uses a scoring algorithm to resolve conflicting rules. In general, **Exact Domain > Regex Prefix > Suffix**.
-- **Mode Switching**: For each rule group, you can choose from `mitm`, `tls-rf`, `quic`, `server`, etc.
+- **Mode Switching**: For each rule group, you can choose from `mitm`, `tls-rf`, `quic`, `migration`, etc.
 - **Fake SNI**: Used to bypass GFW's SNI blacklist blocking by replacing the SNI with an allowed domain (e.g., `bing.com`).
 
 ### 3. ECH Configuration

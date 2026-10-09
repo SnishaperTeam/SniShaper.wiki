@@ -19,4 +19,4 @@ This page summarizes common issues users encounter during the configuration and 
 - **Manual Reset**: Clear the IP pool and restart the search process.
 
 ### 4. Advanced ECH Incompatibility
-- **Support**: Not all websites support ECH. If the connection fails consistently even with optimized IPs, try switching to MITM or Server mode.
+- **Support**: Not all websites support ECH. If the connection fails consistently even with optimized IPs, try switching to MITM or TLS-RF mode.
