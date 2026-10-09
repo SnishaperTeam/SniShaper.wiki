@@ -21,6 +21,11 @@ SniShaper aims to provide a zero-configuration experience through a modern GUI. 
 - **Edge Acceleration**: SniShaper intelligently optimizes its connection by periodically testing various Cloudflare edge IPs.
 - **IP Management**: You can manually update or clear the IP pool if latency spikes occur.
 
+### 5. First-Launch Tutorial
+- After selecting the language on first launch, a short tutorial walks you through the basics: starting the proxy, installing the certificate, rules, smart routing, and TUN mode.
+- Once finished (or skipped), a flag is written to the registry at `HKCU\Software\SniShaper` (`tutorial_done`), so the tutorial does not reappear after an app update.
+- To replay it later: **Settings → General → Getting Started → Replay Tutorial**. For advanced topics, keep reading this Wiki.
+
 ---
 
 > [!IMPORTANT]
