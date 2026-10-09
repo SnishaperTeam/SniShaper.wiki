@@ -22,7 +22,7 @@ SniShaper aims to provide a zero-configuration experience through a modern GUI. 
 - **IP Management**: You can manually update or clear the IP pool if latency spikes occur.
 
 ### 5. First-Launch Tutorial
-- After selecting the language on first launch, a short tutorial walks you through the basics: starting the proxy, installing the certificate, rules, smart routing, and TUN mode.
+- After selecting the language on first launch, a spotlight tutorial highlights the real UI elements: you actually click the "Start Proxy" and "System Proxy" buttons and are guided past the rules, certificate, and TUN settings.
 - Once finished (or skipped), a flag is written to the registry at `HKCU\Software\SniShaper` (`tutorial_done`), so the tutorial does not reappear after an app update.
 - To replay it later: **Settings → General → Getting Started → Replay Tutorial**. For advanced topics, keep reading this Wiki.
 
