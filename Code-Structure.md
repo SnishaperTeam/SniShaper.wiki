@@ -9,7 +9,7 @@
 | 层 | 技术 |
 |---|---|
 | 后端 | Go 1.27+，Wails v3 绑定 |
-| 前端 | React 19 + TypeScript + MUI + Vite，`@heroicons/react` 图标 |
+| 前端 | React 19 + TypeScript + MUI + Vite，`@iconify/react` 图标（Material Symbols / MDI，离线打包） |
 | 核心 | Mihomo 衍生核心进程（`with_gvisor` 标签构建，TUN 依赖 gVisor） |
 | 打包 | Windows MSIX（PFX 签名）、跨平台 CLI 12 目标矩阵 |
 
@@ -20,6 +20,7 @@ SniShaper/
 ├── main.go              # 入口：Wails 应用装配 + 托盘初始化
 ├── app/                 # Go 后端应用层
 │   ├── app_api.go       #   App 结构体与全部前端绑定 API
+│   ├── app_fragment.go  #   TLS 分片参数 API（读取/设置/重置）
 │   ├── app_system.go    #   系统代理开关（注册表写入）
 │   ├── autostart_*.go   #   开机自启（Windows: 任务计划程序；Linux/macOS: 平台实现）
 │   ├── app_tray*.go     #   托盘：构建、会话监听（解锁/Explorer 重启恢复）、reshow
@@ -38,8 +39,8 @@ SniShaper/
 │   ├── cfpool/          #   Cloudflare IP 优选池（测速/健康检查/刷新）
 │   ├── dohresolver/     #   DoH 解析器（多节点故障转移）
 │   ├── rules/gfwlist.go #   GFWList 后缀匹配（仅本地缓存文件，无网络更新）
-│   ├── singtun/         #   TUN 网卡管理（sing-tun 集成，gVisor 栈）
-│   └── tlsfrag/         #   TLS-RF 分片实现
+│   ├── singtun/         #   TUN 网卡管理（sing-tun 集成，gVisor/mixed/system 栈可选）
+│   └── tlsfrag/         #   TLS-RF 分片实现（记录段数/分段数/间隔等可配置）
 ├── evolution/           # 规则进化测试：tester、规则生成器、结果分析
 ├── cli/                 # headless CLI（构建标签 headless）
 │   ├── main.go          #   入口 + 命令分发
@@ -50,7 +51,7 @@ SniShaper/
 │                        #   Evolution、Logs、Settings、About、Welcome
 ├── common/              # 跨平台工具（打开文件/URL、路径、崩溃日志）
 ├── rules/config.json    # 站点组规则（~3800 行）：MITM/ECH/SNI 伪装配置
-├── config/settings.json # 应用设置：端口、TUN、主题、Cloudflare IP 等
+├── config/settings.json # 应用设置：端口、TUN（栈/网卡名）、主题与外观模式、TLS 分片、Cloudflare IP 等
 └── docs/                # build / Platform / 贡献指南 / 协作条款等文档
 ```
 
@@ -68,6 +69,7 @@ App API (app/app_api.go)
 ```
 
 - 前端状态同步：后端通过 `emitFrontendState()` 发出 `app:state` / `app:state_changed` 事件，前端订阅后刷新 UI。
+- TLS 分片参数三级回落：规则级 `frag` > 全局 `settings.json` 的 `fragment` 段 > `tlsfrag.DefaultTLSRF*` 预设；`NumRecords=1` 且 `NumSegments>=2` 表示「仅 TCP 分片」（字节不改，切点移到 SNI 之前）。
 - TUN 数据面：TUN 只做**域名嗅探重建**（fake-ip 反查失败时读首包嗅探 SNI），**绝不改写 ClientHello** —— TLS 转录哈希覆盖整个握手包，中途改字节会导致 bad record MAC；SNI 伪装只在 TLS 端点侧（MITM 出站重放）进行。
 - 核心进程 RPC 隔离：核心与客户端之间用一次性 token 鉴权（`Ping`/`Shutdown` 均需校验），避免重叠实例误杀新核心。
 
