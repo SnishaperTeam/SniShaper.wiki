@@ -32,6 +32,7 @@ SniShaper/
 │   └── core_admin_*.go  #   管理员提权
 ├── proxy/               # 代理服务器核心逻辑
 │   ├── mitm.go          #   MITM：本地终止 TLS、SNI 伪装/ECH 出站重放
+│   ├── dialer.go        #   上游拨号：候选解析、串行拨号、DoH 回退（dialer_fallback_test.go 覆盖）
 │   ├── tun_flow.go      #   TUN 流量接入代理服务器
 │   └── rules_*.go       #   规则匹配与自动路由
 ├── pkg/                 # 独立功能包
@@ -71,6 +72,7 @@ App API (app/app_api.go)
 - 前端状态同步：后端通过 `emitFrontendState()` 发出 `app:state` / `app:state_changed` 事件，前端订阅后刷新 UI。
 - TLS 分片参数三级回落：规则级 `frag` > 全局 `settings.json` 的 `fragment` 段 > `tlsfrag.DefaultTLSRF*` 预设；`NumRecords=1` 且 `NumSegments>=2` 表示「仅 TCP 分片」（字节不改，切点移到 SNI 之前）。
 - TUN 数据面：TUN 只做**域名嗅探重建**（fake-ip 反查失败时读首包嗅探 SNI），**绝不改写 ClientHello** —— TLS 转录哈希覆盖整个握手包，中途改字节会导致 bad record MAC；SNI 伪装只在 TLS 端点侧（MITM 出站重放）进行。
+- 上游拨号 DoH 回退：主候选（规则 upstream / CF 优选池 / DoH 解析）全部失败后，用 DoH 重新解析目标域名再试一次（绝不退回系统 DNS —— TUN 下会被劫持成 fake-ip）；仍失败才向客户端回 502，日志带 `502 (local)` 标记，用于区分本地错误与上游透传状态码。
 - 核心进程 RPC 隔离：核心与客户端之间用一次性 token 鉴权（`Ping`/`Shutdown` 均需校验），避免重叠实例误杀新核心。
 
 ## 构建与测试

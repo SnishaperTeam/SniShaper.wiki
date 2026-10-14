@@ -32,6 +32,7 @@ SniShaper/
 │   └── core_admin_*.go  #   Admin elevation
 ├── proxy/               # Proxy server core logic
 │   ├── mitm.go          #   MITM: local TLS termination, SNI-fake/ECH outbound replay
+│   ├── dialer.go        #   Upstream dialing: candidate resolution, serial dial, DoH fallback (covered by dialer_fallback_test.go)
 │   ├── tun_flow.go      #   TUN traffic feeding into the proxy server
 │   └── rules_*.go       #   Rule matching and auto-routing
 ├── pkg/                 # Standalone feature packages
@@ -71,6 +72,7 @@ App API (app/app_api.go)
 - Frontend state sync: the backend emits `app:state` / `app:state_changed` events via `emitFrontendState()`; the frontend subscribes and refreshes.
 - TLS fragmentation settings fall back across three levels: per-rule `frag` > global `fragment` section in `settings.json` > `tlsfrag.DefaultTLSRF*` presets; `NumRecords=1` with `NumSegments>=2` means TCP-only fragmentation (bytes untouched, cut point moved before the SNI).
 - TUN data plane: TUN only **sniffs domains for routing rebuild** (reads the first packet for SNI when fake-ip reverse lookup fails) and **never rewrites the ClientHello** — the TLS transcript hash covers the entire handshake, and modifying bytes in transit causes bad record MAC errors. SNI masquerading happens only at the TLS endpoint (MITM outbound replay).
+- Upstream dial DoH fallback: when all primary candidates (rule upstream / CF IP pool / DoH resolution) fail, the target domain is re-resolved via DoH and retried once (never via system DNS — under TUN it returns fake-ip); only after the fallback fails does the proxy answer 502, logged with a `502 (local)` marker to distinguish local errors from pass-through upstream status codes.
 - Core RPC isolation: the core and its client authenticate with a one-shot token (`Ping`/`Shutdown` both verify it), so overlapping instances cannot kill a freshly started core.
 
 ## Build and Test
