@@ -54,5 +54,7 @@ CI 失败时，syntax-review-bot 对该轮**新发一条**诊断评论（`<!-- s
 ## 已知 GitHub 行为（避坑）
 
 - **携带 workflow 文件变更的推送会丢弃自身的 synchronize 触发**——新工作流定义从下一次推送才生效。
+- **Dependabot 触发的运行拿不到仓库 secrets**——Dependabot 发起的 `pull_request` 运行不注入 secrets，syntax-bot 的 App 凭据为空。`mark CI running` 与 `bot-report` 两个作业的 `if` 因此加了 `github.actor != 'dependabot[bot]'`：Dependabot 运行中跳过这两步（构建矩阵照常跑），人类触发的运行正常执行状态机。
+- **`secrets` 上下文不可用于 job 级 `if`**（报 `Unrecognized named-value: 'secrets'`，工作流 0 作业直接失败）——需要按 secret 是否存在分流时只能在 step 级判断，或改用 `github.actor` 等条件。
 - PR 分支的 merge-base 过旧时，与 main 的平行 cherry-pick 会使 merge ref 变脏，synchronize 触发被丢弃。**测试/功能分支务必基于最新 main**。
 - 机器人写标签不会重新触发 build（`labeled` 不是触发器类型），因此不存在 标签→工作流→标签 的反馈环。

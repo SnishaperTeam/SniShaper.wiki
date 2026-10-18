@@ -54,5 +54,7 @@ On CI failure the syntax-review-bot posts a **fresh** diagnosis comment per roun
 ## Known GitHub behaviors (pitfalls)
 
 - **A push that carries workflow-file changes drops its own synchronize trigger** — the new workflow definition only takes effect from the next push.
+- **Dependabot-triggered runs receive no repo secrets** — `pull_request` runs initiated by Dependabot get no secrets injected, so the syntax-bot App credentials are empty. The `mark CI running` and `bot-report` jobs therefore carry `github.actor != 'dependabot[bot]'` in their `if`: Dependabot runs skip these two steps (the build matrix still runs), while human-triggered runs drive the state machine normally.
+- **The `secrets` context is not available in job-level `if`** (fails with `Unrecognized named-value: 'secrets'`; the workflow dies with zero jobs) — branching on secret presence must be done at step level, or via conditions like `github.actor`.
 - When a PR branch's merge-base is old, parallel cherry-picks against main dirty the merge ref and synchronize triggers get dropped. **Always base test/feature branches on the latest main.**
 - Bot label writes never re-trigger the build (`labeled` is not a trigger type), so there is no label → workflow → label feedback loop.
