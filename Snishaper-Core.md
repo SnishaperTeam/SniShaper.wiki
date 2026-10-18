@@ -29,7 +29,7 @@
 
 ## 同时开发 SniShaper 与 snishaper-core
 
-发布依赖走 `go.mod`（当前 `v0.3.1`）。要同时修改两个仓库，在 SniShaper 的 `go.mod` 临时加一行本地 replace：
+发布依赖走 `go.mod`（当前 `v0.4.0`）。要同时修改两个仓库，在 SniShaper 的 `go.mod` 临时加一行本地 replace：
 
 ```
 replace github.com/SnishaperTeam/snishaper-core => ../snishaper-core

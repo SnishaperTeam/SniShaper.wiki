@@ -33,7 +33,6 @@ SniShaper/
 │   └── core_admin_*.go  #   Admin elevation
 ├── common/              # Cross-platform helpers (open file/URL, paths, crash logs, shared TLS verification types)
 ├── internal/rulesguard/ # Data-guard tests: built-in rules coverage checks (based on snishaper-core's proxy.MatchDomainScore)
-├── evolution/           # Rule evolution testing: tester, rule generator, result analysis
 ├── cli/                 # Headless CLI (build tag: headless)
 │   ├── main.go          #   Entry + command dispatch
 │   ├── catalog.go       #   Command catalog (single source of truth for help and TUI)
@@ -47,7 +46,7 @@ SniShaper/
 └── docs/                # build / Platform / contributing / collaborator agreement docs
 ```
 
-The core proxy logic (formerly `proxy/` plus the certmanager, cfpool, dohresolver, rules, singtun and tlsfrag packages under `pkg/`) has been extracted into the standalone library **[snishaper-core](https://github.com/SnishaperTeam/snishaper-core)**, consumed by this repo via `go.mod` (currently `v0.3.1`). See the [Snishaper-Core Library](EN-Snishaper-Core) page.
+The core proxy logic (formerly `proxy/` plus the certmanager, cfpool, dohresolver, rules, singtun and tlsfrag packages under `pkg/`) has been extracted into the standalone library **[snishaper-core](https://github.com/SnishaperTeam/snishaper-core)**, consumed by this repo via `go.mod` (currently `v0.4.0`). Since v0.4.0 `sysproxy` and `evolution` also live in that library: `pkg/sysproxy` is only a thin facade over core's `sysproxy.Manager`, and the `evolution/` directory is gone. See the [Snishaper-Core Library](EN-Snishaper-Core) page.
 
 ## Data Flow
 

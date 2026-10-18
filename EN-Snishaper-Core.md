@@ -29,7 +29,7 @@
 
 ## Developing SniShaper and snishaper-core Together
 
-Release dependencies come from `go.mod` (currently `v0.3.1`). To modify both repos at once, add a temporary local replace to SniShaper's `go.mod`:
+Release dependencies come from `go.mod` (currently `v0.4.0`). To modify both repos at once, add a temporary local replace to SniShaper's `go.mod`:
 
 ```
 replace github.com/SnishaperTeam/snishaper-core => ../snishaper-core

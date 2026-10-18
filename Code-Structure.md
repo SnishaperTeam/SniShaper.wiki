@@ -33,7 +33,6 @@ SniShaper/
 │   └── core_admin_*.go  #   管理员提权
 ├── common/              # 跨平台工具（打开文件/URL、路径、崩溃日志、共享 TLS 校验类型）
 ├── internal/rulesguard/ # 数据守卫测试：内置规则覆盖校验（基于 snishaper-core 的 proxy.MatchDomainScore）
-├── evolution/           # 规则进化测试：tester、规则生成器、结果分析
 ├── cli/                 # headless CLI（构建标签 headless）
 │   ├── main.go          #   入口 + 命令分发
 │   ├── catalog.go       #   命令目录（help 与 TUI 的单一事实来源）
@@ -47,7 +46,7 @@ SniShaper/
 └── docs/                # build / Platform / 贡献指南 / 协作条款等文档
 ```
 
-核心代理逻辑（原 `proxy/` 与 `pkg/` 下的 certmanager、cfpool、dohresolver、rules、singtun、tlsfrag）已抽取为独立库 **[snishaper-core](https://github.com/SnishaperTeam/snishaper-core)**，本仓库经 `go.mod` 依赖（当前 `v0.3.1`）。详见 [Snishaper-Core 核心库](Snishaper-Core)。
+核心代理逻辑（原 `proxy/` 与 `pkg/` 下的 certmanager、cfpool、dohresolver、rules、singtun、tlsfrag）已抽取为独立库 **[snishaper-core](https://github.com/SnishaperTeam/snishaper-core)**，本仓库经 `go.mod` 依赖（当前 `v0.4.0`）。自 v0.4.0 起 `sysproxy` 与 `evolution` 也收进该库：`pkg/sysproxy` 只剩薄封装（委托 core 的 `sysproxy.Manager`），`evolution/` 目录已移除。详见 [Snishaper-Core 核心库](Snishaper-Core)。
 
 ## 数据流
 
