@@ -11,6 +11,7 @@ Repository layout for contributors and downstream developers. For conventions (n
 | Backend | Go 1.27+, Wails v3 bindings |
 | Frontend | React 19 + TypeScript + MUI + Vite, `@iconify/react` icons (Material Symbols / MDI, bundled offline) |
 | Core | Mihomo-derived core process (built with the `with_gvisor` tag; TUN depends on gVisor) |
+| Core library | [snishaper-core](https://github.com/SnishaperTeam/snishaper-core) (proxy/rules/DoH/certs/TUN, separate repo, consumed via `go.mod`) |
 | Packaging | Windows MSIX (PFX-signed), 12-target cross-platform CLI matrix |
 
 ## Directory Layout
@@ -30,18 +31,8 @@ SniShaper/
 │   ├── core_api.go      #   In-core RPC service (Ping/Shutdown require token match)
 │   ├── core_runtime.go  #   Core runtime assembly (TUN, certificates, rules)
 │   └── core_admin_*.go  #   Admin elevation
-├── proxy/               # Proxy server core logic
-│   ├── mitm.go          #   MITM: local TLS termination, SNI-fake/ECH outbound replay
-│   ├── dialer.go        #   Upstream dialing: candidate resolution, serial dial, DoH fallback (covered by dialer_fallback_test.go)
-│   ├── tun_flow.go      #   TUN traffic feeding into the proxy server
-│   └── rules_*.go       #   Rule matching and auto-routing
-├── pkg/                 # Standalone feature packages
-│   ├── certmanager/     #   CA certificate generation and installation
-│   ├── cfpool/          #   Cloudflare IP pool (speed test / health check / refresh)
-│   ├── dohresolver/     #   DoH resolver (multi-node failover)
-│   ├── rules/gfwlist.go #   GFWList suffix matching (local cache file only, no network updates)
-│   ├── singtun/         #   TUN NIC management (sing-tun integration, gVisor/mixed/system stack)
-│   └── tlsfrag/         #   TLS-RF fragmentation implementation (records/segments/interval configurable)
+├── common/              # Cross-platform helpers (open file/URL, paths, crash logs, shared TLS verification types)
+├── internal/rulesguard/ # Data-guard tests: built-in rules coverage checks (based on snishaper-core's proxy.MatchDomainScore)
 ├── evolution/           # Rule evolution testing: tester, rule generator, result analysis
 ├── cli/                 # Headless CLI (build tag: headless)
 │   ├── main.go          #   Entry + command dispatch
@@ -56,6 +47,8 @@ SniShaper/
 └── docs/                # build / Platform / contributing / collaborator agreement docs
 ```
 
+The core proxy logic (formerly `proxy/` plus the certmanager, cfpool, dohresolver, rules, singtun and tlsfrag packages under `pkg/`) has been extracted into the standalone library **[snishaper-core](https://github.com/SnishaperTeam/snishaper-core)**, consumed by this repo via `go.mod` (currently `v0.1.0`). See the [Snishaper-Core Library](EN-Snishaper-Core) page.
+
 ## Data Flow
 
 ```
@@ -64,9 +57,9 @@ Frontend (React HashRouter)
    ▼
 App API (app/app_api.go)
    │
-   ├──► proxy/  Proxy server (HTTP + SOCKS5 mixed port, mode dispatch, rule matching)
-   ├──► core/   Core process (TUN, gVisor stack, auto-routing, DNS hijack)
-   └──► pkg/    Certificates / DoH / CF IP pool / GFWList
+   ├──► snishaper-core/proxy  Proxy server (HTTP + SOCKS5 mixed port, mode dispatch, rule matching)
+   ├──► core/                 Core process (TUN, gVisor stack, auto-routing, DNS hijack)
+   └──► snishaper-core        Certificates / DoH / CF IP pool / GFWList / TUN dataplane
 ```
 
 - Frontend state sync: the backend emits `app:state` / `app:state_changed` events via `emitFrontendState()`; the frontend subscribes and refreshes.

@@ -10,6 +10,7 @@
 - [ ] [界面配置指南](GUI-Configuration)
 - [ ] [证书重新安装](Installation-Certificate)
 - [ ] [代码结构](Code-Structure)
+- [ ] [Snishaper-Core 核心库](Snishaper-Core)
 - [ ] [CI 与 PR 自动化](CI-Automation)
 - [ ] [常见问题与排障](FAQ)
 
@@ -25,6 +26,7 @@
 - [ ] [GUI Configuration](EN-GUI-Configuration)
 - [ ] [Certificate Installation](EN-Installation-Certificate)
 - [ ] [Code Structure](EN-Code-Structure)
+- [ ] [Snishaper-Core Library](EN-Snishaper-Core)
 - [ ] [CI & PR Automation](EN-CI-Automation)
 - [ ] [FAQ](EN-FAQ)
 

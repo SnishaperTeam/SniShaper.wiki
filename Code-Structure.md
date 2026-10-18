@@ -11,6 +11,7 @@
 | 后端 | Go 1.27+，Wails v3 绑定 |
 | 前端 | React 19 + TypeScript + MUI + Vite，`@iconify/react` 图标（Material Symbols / MDI，离线打包） |
 | 核心 | Mihomo 衍生核心进程（`with_gvisor` 标签构建，TUN 依赖 gVisor） |
+| 核心库 | [snishaper-core](https://github.com/SnishaperTeam/snishaper-core)（代理/规则/DoH/证书/TUN，独立仓库，经 `go.mod` 依赖） |
 | 打包 | Windows MSIX（PFX 签名）、跨平台 CLI 12 目标矩阵 |
 
 ## 目录结构
@@ -30,18 +31,8 @@ SniShaper/
 │   ├── core_api.go      #   核心内 RPC 服务（Ping/Shutdown 需 token 校验）
 │   ├── core_runtime.go  #   核心运行时装配（TUN、证书、规则）
 │   └── core_admin_*.go  #   管理员提权
-├── proxy/               # 代理服务器核心逻辑
-│   ├── mitm.go          #   MITM：本地终止 TLS、SNI 伪装/ECH 出站重放
-│   ├── dialer.go        #   上游拨号：候选解析、串行拨号、DoH 回退（dialer_fallback_test.go 覆盖）
-│   ├── tun_flow.go      #   TUN 流量接入代理服务器
-│   └── rules_*.go       #   规则匹配与自动路由
-├── pkg/                 # 独立功能包
-│   ├── certmanager/     #   CA 证书生成与安装
-│   ├── cfpool/          #   Cloudflare IP 优选池（测速/健康检查/刷新）
-│   ├── dohresolver/     #   DoH 解析器（多节点故障转移）
-│   ├── rules/gfwlist.go #   GFWList 后缀匹配（仅本地缓存文件，无网络更新）
-│   ├── singtun/         #   TUN 网卡管理（sing-tun 集成，gVisor/mixed/system 栈可选）
-│   └── tlsfrag/         #   TLS-RF 分片实现（记录段数/分段数/间隔等可配置）
+├── common/              # 跨平台工具（打开文件/URL、路径、崩溃日志、共享 TLS 校验类型）
+├── internal/rulesguard/ # 数据守卫测试：内置规则覆盖校验（基于 snishaper-core 的 proxy.MatchDomainScore）
 ├── evolution/           # 规则进化测试：tester、规则生成器、结果分析
 ├── cli/                 # headless CLI（构建标签 headless）
 │   ├── main.go          #   入口 + 命令分发
@@ -56,6 +47,8 @@ SniShaper/
 └── docs/                # build / Platform / 贡献指南 / 协作条款等文档
 ```
 
+核心代理逻辑（原 `proxy/` 与 `pkg/` 下的 certmanager、cfpool、dohresolver、rules、singtun、tlsfrag）已抽取为独立库 **[snishaper-core](https://github.com/SnishaperTeam/snishaper-core)**，本仓库经 `go.mod` 依赖（当前 `v0.1.0`）。详见 [Snishaper-Core 核心库](Snishaper-Core)。
+
 ## 数据流
 
 ```
@@ -64,9 +57,9 @@ SniShaper/
    ▼
 App API (app/app_api.go)
    │
-   ├──► proxy/  代理服务器（HTTP + SOCKS5 混合端口、模式分发、规则匹配）
-   ├──► core/   核心进程（TUN、gVisor 栈、自动路由、DNS 劫持）
-   └──► pkg/    证书 / DoH / CF 优选池 / GFWList
+   ├──► snishaper-core/proxy  代理服务器（HTTP + SOCKS5 混合端口、模式分发、规则匹配）
+   ├──► core/                 核心进程（TUN、gVisor 栈、自动路由、DNS 劫持）
+   └──► snishaper-core        证书 / DoH / CF 优选池 / GFWList / TUN 数据面
 ```
 
 - 前端状态同步：后端通过 `emitFrontendState()` 发出 `app:state` / `app:state_changed` 事件，前端订阅后刷新 UI。
