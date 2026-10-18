@@ -47,7 +47,7 @@ SniShaper/
 └── docs/                # build / Platform / contributing / collaborator agreement docs
 ```
 
-The core proxy logic (formerly `proxy/` plus the certmanager, cfpool, dohresolver, rules, singtun and tlsfrag packages under `pkg/`) has been extracted into the standalone library **[snishaper-core](https://github.com/SnishaperTeam/snishaper-core)**, consumed by this repo via `go.mod` (currently `v0.2.0`). See the [Snishaper-Core Library](EN-Snishaper-Core) page.
+The core proxy logic (formerly `proxy/` plus the certmanager, cfpool, dohresolver, rules, singtun and tlsfrag packages under `pkg/`) has been extracted into the standalone library **[snishaper-core](https://github.com/SnishaperTeam/snishaper-core)**, consumed by this repo via `go.mod` (currently `v0.3.1`). See the [Snishaper-Core Library](EN-Snishaper-Core) page.
 
 ## Data Flow
 

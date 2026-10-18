@@ -24,11 +24,12 @@
 
 - **Zero global mutable state**: no `init()`, no package-level mutable state, no environment reads, no `os.Exit`; safe for multiple instances and concurrent embedding.
 - **Injected behavior**: logging goes through `log.Logger` (defaults to `Nop`; the SniShaper app injects `Std`); the debug switch (formerly `SNISHAPER_ROUTER_DEBUG=1`) is injected via `proxy.WithRouterDebug`.
+- **Product identity injected via `config.Brand`**: `proxy`, `dohresolver` and `subscription` all accept brand options; the zero value falls back to `config.DefaultProductName` (`SniShaper`). The library hardcodes no product name — including the subscription download User-Agent (`clash-verge/v2.0 <product>`). Embedders other than SniShaper should pass their own name explicitly.
 - **Config semantics compatibility**: rule and settings JSON formats and semantics stay consistent with the SniShaper app side.
 
 ## Developing SniShaper and snishaper-core Together
 
-Release dependencies come from `go.mod` (currently `v0.2.0`). To modify both repos at once, add a temporary local replace to SniShaper's `go.mod`:
+Release dependencies come from `go.mod` (currently `v0.3.1`). To modify both repos at once, add a temporary local replace to SniShaper's `go.mod`:
 
 ```
 replace github.com/SnishaperTeam/snishaper-core => ../snishaper-core
