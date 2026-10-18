@@ -1,0 +1,58 @@
+# CI 与 PR 自动化
+
+SniShaper 使用**单一 build 工作流**（microsoft/winget-pkgs 风格）驱动所有 CI 与 PR 机器人，没有 workflow_run 链，没有独立的状态监听工作流。
+
+## 工作流总览
+
+| 文件 | 职责 |
+|------|------|
+| `.github/workflows/build.yml` | 唯一的构建工作流：直推 main 构建、PR 的 CLA 门禁 + 全矩阵构建 + 机器人调用 |
+| `.github/workflows/cla.yml` | 贡献者协议：PR 开启时发布签署指引，评论 `/agree` 后签署、分配审查者并重启 CI |
+| `.github/workflows/review-status.yml` | 人工审查状态 → 标签（CHANGES_REQUESTED / APPROVED） |
+| `.github/scripts/bots/common.sh` | 共享库：豁免名单、`gh_retry`、`sync_labels` 标签互斥组、`bot_comment` 锚点 upsert |
+| `.github/scripts/bots/ci-diagnose.sh` | CI 失败诊断：下载失败任务日志，生成五要素诊断 |
+| `.github/scripts/bots/labels.sh` | 标签工具 |
+
+已删除：`pr-ci.yml`、`ci-status.yml`（旧的 workflow_run 链设计，已被合并进 `build.yml`）。
+
+## build.yml 触发矩阵
+
+| 事件 | 行为 |
+|------|------|
+| `push` 到 main | 仅构建（不跑机器人） |
+| `pull_request`（opened / synchronize / reopened） | CLA 门禁 → 构建 → 机器人 |
+| `workflow_dispatch`（手动） | 仅构建 |
+
+要点：
+
+- **门禁（gate）**：PR 作者在豁免名单中或带 `cla-signed` 标签才放行；否则整个矩阵跳过（中性灰，不是红叉）。
+- **并发**：每个 PR 一个并发组（`build-<PR号>`），新推送取消旧的过期矩阵。
+- **ci 任务**：稳定的单点汇总检查名，供分支保护引用。
+- **bot-report 任务**：构建结束后由 syntax-review-bot 发评论、写标签。
+
+## CLA 流程（cla.yml + policy-bot）
+
+1. PR 开启 → policy-bot 发布签署指引评论 + `cla-pending` 标签。
+2. **作者本人**评论包含 `agree` 的内容 → `cla-signed` 标签 + 确认回复 + 分配审查者（`Snishaper`，跳过作者）+ `reviewers-assigned` 标签。
+3. 签署后 cla.yml **rerun 该 PR 的 pull_request 构建运行**（不是 workflow_dispatch——dispatch 的检查结果不会出现在 PR 合并框里；rerun 保留原事件，检查原地落入合并框）。
+
+## 状态机标签
+
+9 个标签，`sync_labels` 自动处理互斥组：
+
+- `{cla-pending, cla-signed}` 互斥
+- `{ci-running, ci-failed, ci-passed}` 互斥
+- `{changes-requested, approved}` 互斥
+- 新一轮 CI（加 `ci-running`）自动清除 `syntax-review`、`changes-requested`、`approved`
+
+一轮生命周期：推送 → `ci-running` →（成功：`ci-passed` + `syntax-review` ／ 失败：`ci-failed` + `changes-requested`）→ 停止。
+
+## CI 失败诊断
+
+CI 失败时，syntax-review-bot 对该轮**新发一条**诊断评论（`<!-- snishaper-bot:ci-diagnostic:<run_id> -->` 锚点），每个失败任务给出五要素：流水线/平台/架构、错误类型、位置、摘要（日志原文行）、任务与运行链接。诊断日志用工作流自带 GITHUB_TOKEN（`actions: read`）经 curl 下载，**不要**加 `Accept: text/plain` 头（日志端点会返回 415）。
+
+## 已知 GitHub 行为（避坑）
+
+- **携带 workflow 文件变更的推送会丢弃自身的 synchronize 触发**——新工作流定义从下一次推送才生效。
+- PR 分支的 merge-base 过旧时，与 main 的平行 cherry-pick 会使 merge ref 变脏，synchronize 触发被丢弃。**测试/功能分支务必基于最新 main**。
+- 机器人写标签不会重新触发 build（`labeled` 不是触发器类型），因此不存在 标签→工作流→标签 的反馈环。
