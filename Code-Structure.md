@@ -47,7 +47,7 @@ SniShaper/
 └── docs/                # build / Platform / 贡献指南 / 协作条款等文档
 ```
 
-核心代理逻辑（原 `proxy/` 与 `pkg/` 下的 certmanager、cfpool、dohresolver、rules、singtun、tlsfrag）已抽取为独立库 **[snishaper-core](https://github.com/SnishaperTeam/snishaper-core)**，本仓库经 `go.mod` 依赖（当前 `v0.1.0`）。详见 [Snishaper-Core 核心库](Snishaper-Core)。
+核心代理逻辑（原 `proxy/` 与 `pkg/` 下的 certmanager、cfpool、dohresolver、rules、singtun、tlsfrag）已抽取为独立库 **[snishaper-core](https://github.com/SnishaperTeam/snishaper-core)**，本仓库经 `go.mod` 依赖（当前 `v0.2.0`）。详见 [Snishaper-Core 核心库](Snishaper-Core)。
 
 ## 数据流
 

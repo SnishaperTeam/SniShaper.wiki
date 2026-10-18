@@ -9,6 +9,7 @@
 | 包 | 说明 |
 |----|------|
 | `proxy` | ProxyServer（HTTP + SOCKS5 混合端口）、RuleManager（规则引擎）、AutoRouter、MITM、上游拨号 |
+| `subscription` | Clash 订阅解析、节点存储与协议出站（vmess / vless / trojan / shadowsocks / hysteria / tuic / wireguard 等，mihomo 适配器，v0.2.0 起） |
 | `dohresolver` | DoH 多节点故障切换解析 |
 | `cfpool` | Cloudflare 优选 IP 池 |
 | `netiface` | 物理网卡选择与出站绑定 |
@@ -27,7 +28,7 @@
 
 ## 同时开发 SniShaper 与 snishaper-core
 
-发布依赖走 `go.mod`（当前 `v0.1.0`）。要同时修改两个仓库，在 SniShaper 的 `go.mod` 临时加一行本地 replace：
+发布依赖走 `go.mod`（当前 `v0.2.0`）。要同时修改两个仓库，在 SniShaper 的 `go.mod` 临时加一行本地 replace：
 
 ```
 replace github.com/SnishaperTeam/snishaper-core => ../snishaper-core

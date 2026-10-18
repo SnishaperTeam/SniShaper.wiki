@@ -9,6 +9,7 @@
 | Package | Description |
 |---------|-------------|
 | `proxy` | ProxyServer (HTTP + SOCKS5 hybrid port), RuleManager (rule engine), AutoRouter, MITM, upstream dialing |
+| `subscription` | Clash subscription parsing, node storage and protocol outbound (vmess / vless / trojan / shadowsocks / hysteria / tuic / wireguard, etc., mihomo adapters; since v0.2.0) |
 | `dohresolver` | Multi-node DoH failover resolution |
 | `cfpool` | Cloudflare preferred-IP pool |
 | `netiface` | Physical interface selection and outbound binding |
@@ -27,7 +28,7 @@
 
 ## Developing SniShaper and snishaper-core Together
 
-Release dependencies come from `go.mod` (currently `v0.1.0`). To modify both repos at once, add a temporary local replace to SniShaper's `go.mod`:
+Release dependencies come from `go.mod` (currently `v0.2.0`). To modify both repos at once, add a temporary local replace to SniShaper's `go.mod`:
 
 ```
 replace github.com/SnishaperTeam/snishaper-core => ../snishaper-core
