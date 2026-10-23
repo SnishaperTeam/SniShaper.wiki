@@ -17,9 +17,10 @@ SniShaper aims to provide a zero-configuration experience through a modern GUI. 
 - **ECH Mapping**: Automatically fetches and stores the `echconfig` (public name, HPKE config) for target domains.
 - **Bootstrap ECH**: When enabled, the software uses built-in DoH to query ECH records for unknown domains.
 
-### 4. Cloudflare IP Pool
+### 4. Cloudflare IP Pool & Multi-CDN IP Pools
 - **Edge Acceleration**: SniShaper intelligently optimizes its connection by periodically testing various Cloudflare edge IPs.
 - **IP Management**: You can manually update or clear the IP pool if latency spikes occur.
+- **Named IP Pools (v0.5.1+)**: In *Settings → Multi-CDN IP Pools*, add named preferred-IP pools (pool name + IP list), e.g. a `cloudfront` pool for CloudFront sites. The `cloudfront` pool supports one-click fetching from a built-in source; other CDNs need manual IPs. In the rule editor, toggle the desired pool by name via "Select Named IP Pool"; a rule's `ip_pool` takes precedence over the Cloudflare pool switch. Pools are stored in the `ip_pools` field of `config/settings.json`; `cloudflare` is a reserved name.
 
 ### 5. First-Launch Tutorial
 - After selecting the language on first launch, a spotlight tutorial highlights the real UI elements: you actually click the "Start Proxy" and "System Proxy" buttons and are guided past the rules, certificate, and TUN settings.
