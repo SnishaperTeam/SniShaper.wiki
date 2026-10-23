@@ -26,9 +26,9 @@ SniShaper 的绝大部分功能都可以直接在 GUI 界面中完成，无需�
 *   **动态监控**：SniShaper 会定期从内置的 IP 源拉取当前延迟最低、丢包率最少的边缘节点。
 *   **自适应切换**：当某个 IP 连接状态不佳，工具会自动切换到其余IP，确保连接的持久稳定性。
 
-多 CDN 优选池（v0.5.1+）：
+多 CDN 优选池（v0.5.2+）：
 *   在「设置 → 多 CDN 优选池」中可添加命名的优选 IP 池：填写池名称与 IP 列表即可（如为 CloudFront 站点维护 `cloudfront` 池）。
-*   名为 `cloudfront` 的池支持一键从内置 IP 源拉取，其余 CDN 需手动填写 IP。
+*   内置拉取源仅支持 Cloudflare（由上方 Cloudflare 优选池卡片管理）；其余 CDN 的池需手动填写并维护 IP。
 *   在规则编辑页的「选择命名优选池」中按名称开关选用；规则指定 `ip_pool` 后优先于 Cloudflare 优选池开关。
 *   池配置保存在 `config/settings.json` 的 `ip_pools` 字段，`cloudflare` 为保留名。
 
