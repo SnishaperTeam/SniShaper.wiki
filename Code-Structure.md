@@ -41,12 +41,13 @@ SniShaper/
 │                        #   Dashboard、Proxies、Rules、Routing、DNS、
 │                        #   Evolution、Logs、Settings、About、Welcome
 ├── common/              # 跨平台工具（打开文件/URL、路径、崩溃日志）
-├── rules/config.json    # 站点组规则（~3800 行）：MITM/ECH/SNI 伪装配置
+├── rules/config.json    # 站点组规则（上游层，~3800 行）：MITM/ECH/SNI 伪装配置；「检查更新」整体替换
+├── rules/config.user.json # 用户层（运行时生成，gitignored）：本地修改/新增/删除记录，更新不触碰，冲突时优先
 ├── config/settings.json # 应用设置：端口、TUN（栈/网卡名）、主题与外观模式、TLS 分片、Cloudflare IP 等
 └── docs/                # build / Platform / 贡献指南 / 协作条款等文档
 ```
 
-核心代理逻辑（原 `proxy/` 与 `pkg/` 下的 certmanager、cfpool、dohresolver、rules、singtun、tlsfrag）已抽取为独立库 **[snishaper-core](https://github.com/SnishaperTeam/snishaper-core)**，本仓库经 `go.mod` 依赖（当前 `v0.4.0`）。自 v0.4.0 起 `sysproxy` 与 `evolution` 也收进该库：`pkg/sysproxy` 只剩薄封装（委托 core 的 `sysproxy.Manager`），`evolution/` 目录已移除。详见 [Snishaper-Core 核心库](Snishaper-Core)。
+核心代理逻辑（原 `proxy/` 与 `pkg/` 下的 certmanager、cfpool、dohresolver、rules、singtun、tlsfrag）已抽取为独立库 **[snishaper-core](https://github.com/SnishaperTeam/snishaper-core)**，本仓库经 `go.mod` 依赖（当前 `v0.6.0`）。自 v0.4.0 起 `sysproxy` 与 `evolution` 也收进该库：`pkg/sysproxy` 只剩薄封装（委托 core 的 `sysproxy.Manager`），`evolution/` 目录已移除。自 v0.6.0 起规则分为上游/用户两层：`rules/config.json` 为上游层（规则更新整体替换），本地改动写入 `rules/config.user.json`（更新不触碰、冲突时优先）。详见 [Snishaper-Core 核心库](Snishaper-Core)。
 
 ## 数据流
 

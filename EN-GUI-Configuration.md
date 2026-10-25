@@ -27,7 +27,18 @@ SniShaper aims to provide a zero-configuration experience through a modern GUI. 
 - Once finished (or skipped), a flag is written to the registry at `HKCU\Software\SniShaper` (`tutorial_done`), so the tutorial does not reappear after an app update.
 - To replay it later: **Settings → General → Getting Started → Replay Tutorial**. For advanced topics, keep reading this Wiki.
 
+### 6. Layered Rules & Update Protection (v0.6.0+)
+
+Rules live in two layers; a rules update ("Check for Updates") replaces only the upstream layer and never loses your local changes:
+*   `rules/config.json`: the **upstream layer**, replaced wholesale by rules updates.
+*   `rules/config.user.json`: the **user layer** (created at runtime), storing your edits, additions and deletions; updates never touch it, and it wins on conflict with the upstream layer.
+
+On the Rules page:
+*   **"Modified" badge**: the rule comes from upstream, but you changed its parameters locally.
+*   **"Custom" badge**: the rule was created manually by you.
+*   **Revert to default**: rules with the "Modified" badge offer a history-icon action; after confirmation it discards your local changes and restores the upstream default.
+
 ---
 
 > [!IMPORTANT]
-> **Configuration Persistence**: All GUI changes are automatically written to `config.json`. You do not need to manually edit any files.
+> **Configuration Persistence**: All GUI changes are automatically persisted — rule edits go to the user layer (`config.user.json`), so a rules update never overwrites them. You do not need to manually edit any files.

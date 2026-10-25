@@ -20,3 +20,7 @@ This page summarizes common issues users encounter during the configuration and 
 
 ### 4. Advanced ECH Incompatibility
 - **Support**: Not all websites support ECH. If the connection fails consistently even with optimized IPs, try switching to MITM or TLS-RF mode.
+
+### 5. Will a rules update overwrite my custom rules?
+- **No**: since v0.6.0 rules live in two layers — `rules/config.json` (the upstream layer, replaced wholesale by updates) and `rules/config.user.json` (the user layer holding your edits/additions/deletions; never touched by updates, wins on conflict).
+- **Reverting**: to discard the local changes of a single rule, use the "Revert to default" action (history icon) on the Rules page.
