@@ -22,5 +22,5 @@ This page summarizes common issues users encounter during the configuration and 
 - **Support**: Not all websites support ECH. If the connection fails consistently even with optimized IPs, try switching to MITM or TLS-RF mode.
 
 ### 5. Will a rules update overwrite my custom rules?
-- **No**: since v0.6.0 rules live in two layers — `rules/config.json` (the upstream layer, replaced wholesale by updates) and `rules/config.user.json` (the user layer holding your edits/additions/deletions; never touched by updates, wins on conflict).
+- **No**: since v0.7.0 `rules/config.json` is the hand-editable effective state and `rules/config.upstream.json` the pristine upstream backup (replaced wholesale by updates); your edits/additions/deletions — including direct hand edits of the file — survive updates automatically.
 - **Reverting**: to discard the local changes of a single rule, use the "Revert to default" action (history icon) on the Rules page.

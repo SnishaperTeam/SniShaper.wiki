@@ -41,13 +41,13 @@ SniShaper/
 │                        #   Dashboard, Proxies, Rules, Routing, DNS,
 │                        #   Evolution, Logs, Settings, About, Welcome
 ├── common/              # Cross-platform helpers (open file/URL, paths, crash logs)
-├── rules/config.json    # Site-group rules (upstream layer, ~3800 lines): MITM/ECH/SNI-fake configs; "Check for updates" replaces it wholesale
-├── rules/config.user.json # User layer (created at runtime, gitignored): local edits/additions/deletions; never touched by updates, wins on conflict
+├── rules/config.json    # Site-group rules (effective state, ~3800 lines): MITM/ECH/SNI-fake configs; hand-editable, local edits survive updates
+├── rules/config.upstream.json # Upstream backup (created at runtime, gitignored): replaced wholesale by rule updates; "Revert to default" restores from here
 ├── config/settings.json # App settings: ports, TUN (stack/adapter name), theme & appearance mode, TLS fragmentation, Cloudflare IPs, etc.
 └── docs/                # build / Platform / contributing / collaborator agreement docs
 ```
 
-The core proxy logic (formerly `proxy/` plus the certmanager, cfpool, dohresolver, rules, singtun and tlsfrag packages under `pkg/`) has been extracted into the standalone library **[snishaper-core](https://github.com/SnishaperTeam/snishaper-core)**, consumed by this repo via `go.mod` (currently `v0.6.0`). Since v0.4.0 `sysproxy` and `evolution` also live in that library: `pkg/sysproxy` is only a thin facade over core's `sysproxy.Manager`, and the `evolution/` directory is gone. Since v0.6.0 rules are split into an upstream and a user layer: `rules/config.json` is the upstream layer (replaced wholesale on every rules update), while local edits go to `rules/config.user.json` (never touched by updates, wins on conflict). See the [Snishaper-Core Library](EN-Snishaper-Core) page.
+The core proxy logic (formerly `proxy/` plus the certmanager, cfpool, dohresolver, rules, singtun and tlsfrag packages under `pkg/`) has been extracted into the standalone library **[snishaper-core](https://github.com/SnishaperTeam/snishaper-core)**, consumed by this repo via `go.mod` (currently `v0.7.0`). Since v0.4.0 `sysproxy` and `evolution` also live in that library: `pkg/sysproxy` is only a thin facade over core's `sysproxy.Manager`, and the `evolution/` directory is gone. Since v0.7.0 rules live in two files: `rules/config.json` is the hand-editable effective state and `rules/config.upstream.json` the pristine upstream backup (replaced wholesale on rule updates); the user diff is derived on demand from the two, so local edits and hand edits survive updates automatically. See the [Snishaper-Core Library](EN-Snishaper-Core) page.
 
 ## Data Flow
 

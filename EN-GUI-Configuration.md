@@ -27,11 +27,12 @@ SniShaper aims to provide a zero-configuration experience through a modern GUI. 
 - Once finished (or skipped), a flag is written to the registry at `HKCU\Software\SniShaper` (`tutorial_done`), so the tutorial does not reappear after an app update.
 - To replay it later: **Settings → General → Getting Started → Replay Tutorial**. For advanced topics, keep reading this Wiki.
 
-### 6. Layered Rules & Update Protection (v0.6.0+)
+### 6. Layered Rules & Update Protection (v0.7.0+)
 
-Rules live in two layers; a rules update ("Check for Updates") replaces only the upstream layer and never loses your local changes:
-*   `rules/config.json`: the **upstream layer**, replaced wholesale by rules updates.
-*   `rules/config.user.json`: the **user layer** (created at runtime), storing your edits, additions and deletions; updates never touch it, and it wins on conflict with the upstream layer.
+Rules live in two files; a rules update ("Check for Updates") replaces only the upstream backup and never loses your local changes:
+*   `rules/config.json`: the **effective state** (hand-editable working file) — GUI edits and hand edits alike are stored here.
+*   `rules/config.upstream.json`: the **upstream backup** (created at runtime), replaced wholesale by rules updates.
+*   The diff between the two is your local change set; updates re-apply it on top of the new upstream, and your local version wins on conflict.
 
 On the Rules page:
 *   **"Modified" badge**: the rule comes from upstream, but you changed its parameters locally.
@@ -41,4 +42,4 @@ On the Rules page:
 ---
 
 > [!IMPORTANT]
-> **Configuration Persistence**: All GUI changes are automatically persisted — rule edits go to the user layer (`config.user.json`), so a rules update never overwrites them. You do not need to manually edit any files.
+> **Configuration Persistence**: All GUI changes are automatically persisted — rule edits go to the effective rules file (`rules/config.json`), so a rules update never overwrites them. You do not need to manually edit any files.
