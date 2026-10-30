@@ -48,6 +48,14 @@ The "Live Connections" page in the sidebar (v0.9+) shows the connections current
 *   **Honest rendering**: unknown or unavailable fields render as "—" instead of being presented as confirmed data.
 *   **Bounded memory**: the core-side connection registry is capped at 4096 entries; the oldest finished connections are evicted, so it never grows without bound.
 
+### 8. Rule Match Explanation
+
+The "Test domain" button at the top of the Rules page (v0.9+): enter a domain (optionally a process name) to simulate how it would be handled.
+
+*   **Consistent with the real engine**: the simulation runs through the exact same matching pipeline as real connections (process rules, auto-routing fallback, MITM downgrade included), so there are never two conflicting implementations.
+*   **Result contents**: the matched rule, effective mode, source (manual/auto/default), upstream, DNS mode, Fake SNI, ECH, plus the candidate rules ranked by priority with their scores (exact > regex > keyword > suffix; a longer pattern wins within a class).
+*   **Clearly marked as simulated**: the result carries a "Simulated" badge — it is a prediction, not the decision made for a real connection.
+
 ---
 
 > [!IMPORTANT]
