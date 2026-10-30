@@ -27,7 +27,8 @@ Key points:
 
 - **Gate**: the matrix only runs when the PR author is exempt or the PR carries the `cla-signed` label; otherwise everything is skipped (neutral grey, not a red X).
 - **Concurrency**: one build per PR (`build-<PR-number>` group); a newer push cancels the stale matrix.
-- **tests job**: the runnable regression subset (`go test -race -tags with_gvisor ./...` plus the frontend `tsc --noEmit`), on Windows and Ubuntu; cases needing elevation or real TUN hardware stay out of CI — see `docs/regression-tests_EN.md` in the repository.
+- **tests job**: removed — CI is build-and-smoke only; the regression tests (`go test -race -tags with_gvisor ./...` plus the frontend `tsc --noEmit`) are run locally by developers, scope in `docs/regression-tests_EN.md` in the repository.
+- **Performance benchmarks**: CI does not run benchmarks (shared runners are too noisy); developers validate performance changes on their own machines with benchstat — methodology in `docs/benchmarks_EN.md` in the repository.
 - **ci job**: a stable single-point summary check name for branch protection.
 - **bot-report job**: after the build, the syntax-review-bot posts comments and writes labels.
 

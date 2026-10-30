@@ -27,7 +27,8 @@ SniShaper 使用**单一 build 工作流**（microsoft/winget-pkgs 风格）驱�
 
 - **门禁（gate）**：PR 作者在豁免名单中或带 `cla-signed` 标签才放行；否则整个矩阵跳过（中性灰，不是红叉）。
 - **并发**：每个 PR 一个并发组（`build-<PR号>`），新推送取消旧的过期矩阵。
-- **tests 任务**：回归测试子集（`go test -race -tags with_gvisor ./...` + 前端 `tsc --noEmit`），Windows + Ubuntu 双平台；需提权或真实 TUN 硬件的用例不在 CI 内，见仓库 `docs/regression-tests.md`。
+- **tests 任务**：已移除——CI 只做构建冒烟；回归测试（`go test -race -tags with_gvisor ./...` + 前端 `tsc --noEmit`）由开发者本地运行，范围见仓库 `docs/regression-tests.md`。
+- **性能基准**：CI 不跑基准（共享 runner 噪声大），由开发者本机用 benchstat 对比验证性能改动，方法见仓库 `docs/benchmarks.md`。
 - **ci 任务**：稳定的单点汇总检查名，供分支保护引用。
 - **bot-report 任务**：构建结束后由 syntax-review-bot 发评论、写标签。
 
