@@ -39,6 +39,15 @@ On the Rules page:
 *   **"Custom" badge**: the rule was created manually by you.
 *   **Revert to default**: rules with the "Modified" badge offer a history-icon action; after confirmation it discards your local changes and restores the upstream default.
 
+### 7. Live Connection Viewer
+
+The "Live Connections" page in the sidebar (v0.9+) shows the connections currently flowing through the core in real time:
+
+*   **Connection details**: host (domain or IP), destination (dialed ip:port), matched rule, effective proxy mode, up/down traffic counters, connection age, and state.
+*   **Search & copy**: the search box filters live by host / rule / mode; each row has a one-click copy of its JSON details for troubleshooting.
+*   **Honest rendering**: unknown or unavailable fields render as "—" instead of being presented as confirmed data.
+*   **Bounded memory**: the core-side connection registry is capped at 4096 entries; the oldest finished connections are evicted, so it never grows without bound.
+
 ---
 
 > [!IMPORTANT]

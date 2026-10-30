@@ -42,6 +42,7 @@ The complete catalog (identical to the `snishaper help` output).
 | Command | Description |
 |---|---|
 | `status` | Service / proxy / system proxy / TUN status |
+| `status --json` | Same as a machine-readable JSON snapshot (consumed by the macOS menu bar app and other external tools) |
 | `stats` | Upload / download traffic statistics |
 | `ipv6` | Check IPv6 availability |
 | `diag` | Diagnostics (version / ports / system proxy / TUN / paths, JSON) |

@@ -42,6 +42,7 @@ go build -tags "headless with_gvisor" -o build/bin/snishaper-linux ./cli
 | 命令 | 说明 |
 |---|---|
 | `status` | 服务 / 代理 / 系统代理 / TUN 状态 |
+| `status --json` | 同上，机器可读 JSON 快照（macOS 菜单栏应用等外部工具消费） |
 | `stats` | 上下行流量统计 |
 | `ipv6` | 检测 IPv6 可用性 |
 | `diag` | 诊断信息（版本 / 端口 / 系统代理 / TUN / 路径，JSON） |
