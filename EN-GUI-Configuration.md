@@ -65,6 +65,15 @@ The "Diagnostics" button on the Logs page (v0.9+) exports a zip for bug reports 
 *   **Read-only export**: exporting only reads runtime state and configs, so a failure never affects the running proxy.
 *   Package format: `docs/diagnostics-export_EN.md` in the repository.
 
+### 10. Automatic Network Recovery After a Crash
+
+At startup the app automatically detects system proxy settings left behind by an unexpected exit or crash (v0.9+):
+
+*   **Safe recovery**: the leftover system proxy is disabled only when it still matches the marker recorded when the app enabled it — only changes verifiably made by SniShaper are ever restored.
+*   **User settings are never overwritten**: if the system proxy has since been changed by you or another program, it is left untouched and only reported in the UI.
+*   **Visible results**: detection and recovery are surfaced through UI notifications and logs; a failed recovery (e.g. missing administrator rights) shows an actionable error message.
+*   Nothing happens when there is no leftover state (clean shutdown, or system proxy was never enabled).
+
 ---
 
 > [!IMPORTANT]
