@@ -83,6 +83,15 @@ The "Configuration Profiles" section on the Settings page saves named configurat
 *   **Validated imports**: imported files are checked through the same load pipeline as live matching; invalid or future-version profiles are rejected with the reason shown.
 *   **Opt-in and isolated**: installations that never use profiles are completely unaffected; storage layout and export format are documented in `docs/profiles.md` in the repository.
 
+### 12. Configuration Migration Report
+
+When loading the configuration at startup involves a version migration, field fixes, backups or validation findings, a dismissible migration report appears at the top of the dashboard:
+
+*   **Graded content**: applied changes (info), warnings (yellow), errors (red — the configuration could not be migrated safely and was left untouched).
+*   **Upgrade protection**: a configuration version newer than this build refuses to load with a "upgrade SniShaper first" message — never a silent downgrade.
+*   **Automatic backups**: the original config files are backed up before a migration rewrites them; the backup paths are shown with the report.
+*   Nothing is displayed when no migration happened. Rule-file imports (the profiles feature) validate through the same pipeline.
+
 ---
 
 > [!IMPORTANT]
