@@ -56,6 +56,15 @@ The "Test domain" button at the top of the Rules page (v0.9+): enter a domain (o
 *   **Result contents**: the matched rule, effective mode, source (manual/auto/default), upstream, DNS mode, Fake SNI, ECH, plus the candidate rules ranked by priority with their scores (exact > regex > keyword > suffix; a longer pattern wins within a class).
 *   **Clearly marked as simulated**: the result carries a "Simulated" badge — it is a prediction, not the decision made for a real connection.
 
+### 9. Diagnostic package export
+
+The "Diagnostics" button on the Logs page (v0.9+) exports a zip for bug reports in one click:
+
+*   **Preview before export**: the dialog lists the included files (diagnostics snapshot, sanitized configs, sanitized logs) and the redacted fields.
+*   **Automatic redaction**: API keys, URL credentials, query-parameter tokens and bearer tokens become `[REDACTED]`; source config files are never modified.
+*   **Read-only export**: exporting only reads runtime state and configs, so a failure never affects the running proxy.
+*   Package format: `docs/diagnostics-export_EN.md` in the repository.
+
 ---
 
 > [!IMPORTANT]
