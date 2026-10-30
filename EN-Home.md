@@ -23,4 +23,5 @@ The software provides a rich set of official rules. You can also customize your 
 - [Core Proxy Modes](EN-Core-Proxy-Modes): In-depth look at TLS-RF, QUIC, and Migration modes.
 - [Custom Rules Guide](EN-Custom-Rules-Guide): Learn how to develop targeted rules.
 - [GUI Configuration](EN-GUI-Configuration): Master system priority and GUI configuration tips.
+- [Linux Packages](EN-Linux-Packages): Installing, upgrading and removing the deb / RPM / AppImage builds.
 - [FAQ](EN-FAQ): Troubleshooting common issues.

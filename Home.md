@@ -17,3 +17,4 @@ SniShaper 是一款专为复杂网络环境设计的本地代理工具。它集�
 - **[完整使用指南](Usage-Guide)**：从安装到进阶功能的完整使用方法。
 - **[CLI 命令参考](CLI-Reference)**：跨平台 CLI 与 TUI 的全部命令。
 - **[代码结构](Code-Structure)**：面向贡献者的仓库结构与数据流。
+- **[Linux 软件包](Linux-Packages)**：deb / RPM / AppImage 的安装、升级与卸载。
