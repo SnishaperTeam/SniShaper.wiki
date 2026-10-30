@@ -74,6 +74,15 @@ At startup the app automatically detects system proxy settings left behind by an
 *   **Visible results**: detection and recovery are surfaced through UI notifications and logs; a failed recovery (e.g. missing administrator rights) shows an actionable error message.
 *   Nothing happens when there is no leftover state (clean shutdown, or system proxy was never enabled).
 
+### 11. Configuration Profiles
+
+The "Configuration Profiles" section on the Settings page saves named configuration snapshots for different networks or scenarios:
+
+*   **Full toolset**: create from current, rename, duplicate, switch, import and export; each profile stores its own rules (including per-site-group DNS modes), upstreams and port.
+*   **Safe switching**: switching stops the proxy and drops active connections, snapshots the current config back into the outgoing profile (unsaved edits are kept), then replaces the live config with the target profile. Restart the proxy manually afterwards (the UI says so).
+*   **Validated imports**: imported files are checked through the same load pipeline as live matching; invalid or future-version profiles are rejected with the reason shown.
+*   **Opt-in and isolated**: installations that never use profiles are completely unaffected; storage layout and export format are documented in `docs/profiles.md` in the repository.
+
 ---
 
 > [!IMPORTANT]
