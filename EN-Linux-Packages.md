@@ -2,7 +2,7 @@
 
 # Linux Packages
 
-Besides the archive distribution, SniShaper ships `.deb`, `.rpm` and AppImage packages for Linux (`amd64` / `arm64`). Packaging definitions live in `packaging/` in the repository; CI produces them through the manually dispatched `linux-packages` workflow.
+Besides the archive distribution, SniShaper ships `.deb`, `.rpm` and AppImage packages for Linux (`amd64` / `arm64`). Packaging definitions live in `packaging/` in the repository; the release pipeline builds and uploads them on every release, and the manually dispatched `linux-packages` workflow remains available for one-off runs.
 
 ## Formats and coverage
 

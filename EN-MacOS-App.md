@@ -12,8 +12,8 @@ SniShaper ships on macOS as a **menu bar app**: a Swift menu bar application (Sn
 
 ## Installation
 
-1.  Download `SniShaper-macos-<arch>.zip`, unpack it, and drag `SniShaper.app` into `/Applications`.
-2.  First launch: **the build is unsigned/unnotarized**, so Gatekeeper blocks it. Right-click `SniShaper.app` → "Open" → confirm; or System Settings → Privacy & Security → "Open Anyway".
+1.  Download `SniShaper-macos-<arch>.zip` from the GitHub release, unpack it, and drag `SniShaper.app` into `/Applications`.
+2.  First launch: **the build is ad-hoc signed but not notarized**, so Gatekeeper blocks it. Right-click `SniShaper.app` → "Open" → confirm; or System Settings → Privacy & Security → "Open Anyway".
 3.  The ⬢ icon in the menu bar means it is running.
 
 ## Upgrading
@@ -29,7 +29,7 @@ SniShaper ships on macOS as a **menu bar app**: a Swift menu bar application (Sn
 
 ## Limitations
 
-*   **Unsigned/unnotarized**: Gatekeeper must be allowed again after every upgrade.
+*   **Ad-hoc signed/unnotarized**: Gatekeeper must be allowed again after every upgrade.
 *   Enabling TUN / changing the system proxy requires admin authorization (system proxy goes through `networksetup`, TUN relies on utun).
 *   The menu bar app currently offers core controls (service, proxy, system proxy, diagnostics, logs); use the CLI for the full feature set.
 

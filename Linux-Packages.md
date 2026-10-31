@@ -2,7 +2,7 @@
 
 # Linux 软件包 (Linux Packages)
 
-除压缩包分发外，SniShaper 为 Linux 提供 `.deb`、`.rpm` 与 AppImage 三种软件包（`amd64` / `arm64`）。打包定义在仓库 `packaging/`，CI 通过手动触发的 `linux-packages` 工作流产出。
+除压缩包分发外，SniShaper 为 Linux 提供 `.deb`、`.rpm` 与 AppImage 三种软件包（`amd64` / `arm64`）。打包定义在仓库 `packaging/`，发布流水线（release pipeline）在每次发布时构建并上传到 Release；手动触发的 `linux-packages` 工作流仍可单独产出。
 
 ## 格式与支持范围
 

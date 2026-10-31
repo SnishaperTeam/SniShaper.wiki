@@ -12,8 +12,8 @@ SniShaper 在 macOS 上以**菜单栏应用**形式交付：Swift 编写的菜�
 
 ## 安装
 
-1.  下载 `SniShaper-macos-<arch>.zip` 并解压，将 `SniShaper.app` 拖入 `/Applications`。
-2.  首次运行：**构建产物未签名/未公证**，Gatekeeper 会拦截。在 `SniShaper.app` 上右键 →「打开」→ 确认；或系统设置 → 隐私与安全性 →「仍要打开」。
+1.  从 GitHub Release 下载 `SniShaper-macos-<arch>.zip` 并解压，将 `SniShaper.app` 拖入 `/Applications`。
+2.  首次运行：**构建产物为 ad-hoc 签名、未公证**，Gatekeeper 会拦截。在 `SniShaper.app` 上右键 →「打开」→ 确认；或系统设置 → 隐私与安全性 →「仍要打开」。
 3.  菜单栏出现 ⬢ 图标即运行中。
 
 ## 升级
@@ -29,7 +29,7 @@ SniShaper 在 macOS 上以**菜单栏应用**形式交付：Swift 编写的菜�
 
 ## 限制
 
-*   **未签名/未公证**：每次升级后需重新放行 Gatekeeper。
+*   **ad-hoc 签名/未公证**：每次升级后需重新放行 Gatekeeper。
 *   开启 TUN / 修改系统代理需要管理员授权（系统代理经 `networksetup` 生效，TUN 依赖 utun）。
 *   菜单栏应用当前提供核心控制（服务、代理、系统代理、诊断、日志），完整功能请配合 CLI 使用。
 
