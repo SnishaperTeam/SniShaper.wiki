@@ -76,7 +76,7 @@ At startup the app automatically detects system proxy settings left behind by an
 
 ### 11. Configuration Profiles
 
-The "Configuration Profiles" section on the Settings page saves named configuration snapshots for different networks or scenarios:
+The standalone "Configuration Profiles" page in the sidebar saves named configuration snapshots for different networks or scenarios (card-grid layout; the active profile is highlighted with a check mark):
 
 *   **Full toolset**: create from current, rename, duplicate, switch, import and export; each profile stores its own rules (including per-site-group DNS modes), upstreams and port.
 *   **Safe switching**: switching stops the proxy and drops active connections, snapshots the current config back into the outgoing profile (unsaved edits are kept), then replaces the live config with the target profile. Restart the proxy manually afterwards (the UI says so).

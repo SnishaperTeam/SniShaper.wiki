@@ -22,6 +22,9 @@ SniShaper/
 ├── app/                 # Go 后端应用层
 │   ├── app_api.go       #   App 结构体与全部前端绑定 API
 │   ├── app_fragment.go  #   TLS 分片参数 API（读取/设置/重置）
+│   ├── app_profiles.go  #   配置文件：命名快照（列表/创建/重命名/复制/切换/导入/导出）
+│   ├── app_recovery.go  #   启动时恢复上次异常退出遗留的系统代理（崩溃安全）
+│   ├── app_diag.go      #   诊断包导出（脱敏快照 + 日志，只读）
 │   ├── app_system.go    #   系统代理开关（注册表写入）
 │   ├── autostart_*.go   #   开机自启（Windows: 任务计划程序；Linux/macOS: 平台实现）
 │   ├── app_tray*.go     #   托盘：构建、会话监听（解锁/Explorer 重启恢复）、reshow
@@ -37,9 +40,10 @@ SniShaper/
 │   ├── main.go          #   入口 + 命令分发
 │   ├── catalog.go       #   命令目录（help 与 TUI 的单一事实来源）
 │   └── tui.go           #   交互面板
-├── frontend/src/        # React SPA，10 个页面
+├── frontend/src/        # React SPA，12 个页面
 │                        #   Dashboard、Proxies、Rules、Routing、DNS、
-│                        #   Evolution、Logs、Settings、About、Welcome
+│                        #   Evolution、Logs、Connections、Profiles、
+│                        #   Settings、About、Welcome
 ├── common/              # 跨平台工具（打开文件/URL、路径、崩溃日志）
 ├── rules/config.json    # 站点组规则（有效状态，~3800 行）：MITM/ECH/SNI 伪装配置；可直接手编，更新时自动保留本地修改
 ├── rules/config.upstream.json # 上游备份（运行时生成，gitignored）：规则更新整体替换；「恢复默认」从这里取回

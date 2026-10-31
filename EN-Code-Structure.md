@@ -22,6 +22,9 @@ SniShaper/
 ├── app/                 # Go backend application layer
 │   ├── app_api.go       #   App struct and all frontend-bound APIs
 │   ├── app_fragment.go  #   TLS fragmentation config API (get/set/reset)
+│   ├── app_profiles.go  #   Configuration profiles: named snapshots (list/create/rename/duplicate/switch/import/export)
+│   ├── app_recovery.go  #   Startup recovery of a leftover system proxy (crash safety)
+│   ├── app_diag.go      #   Diagnostic package export (sanitized snapshot + logs, read-only)
 │   ├── app_system.go    #   System proxy toggle (registry writes)
 │   ├── autostart_*.go   #   Autostart (Windows: Task Scheduler; Linux/macOS: per-OS impls)
 │   ├── app_tray*.go     #   Tray: build, session watch (unlock/Explorer-restart recovery), reshow
@@ -37,9 +40,10 @@ SniShaper/
 │   ├── main.go          #   Entry + command dispatch
 │   ├── catalog.go       #   Command catalog (single source of truth for help and TUI)
 │   └── tui.go           #   Interactive panel
-├── frontend/src/        # React SPA, 10 pages
+├── frontend/src/        # React SPA, 12 pages
 │                        #   Dashboard, Proxies, Rules, Routing, DNS,
-│                        #   Evolution, Logs, Settings, About, Welcome
+│                        #   Evolution, Logs, Connections, Profiles,
+│                        #   Settings, About, Welcome
 ├── common/              # Cross-platform helpers (open file/URL, paths, crash logs)
 ├── rules/config.json    # Site-group rules (effective state, ~3800 lines): MITM/ECH/SNI-fake configs; hand-editable, local edits survive updates
 ├── rules/config.upstream.json # Upstream backup (created at runtime, gitignored): replaced wholesale by rule updates; "Revert to default" restores from here
