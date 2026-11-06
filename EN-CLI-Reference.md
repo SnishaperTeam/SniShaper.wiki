@@ -24,6 +24,24 @@ go build -tags "headless with_gvisor" -o build/bin/snishaper-linux ./cli
 > [!IMPORTANT]
 > The build tags MUST include `with_gvisor`, otherwise TUN fails with "gVisor is not included in this build". On Linux, TUN requires root.
 
+## Bundled CLI Mode in the Desktop Binary
+
+The desktop (GUI) binary embeds the same CLI dispatcher, so commands can run without opening the graphical interface:
+
+```
+snishaper.exe --cli help          # print the command help
+snishaper.exe --cli status        # service status
+snishaper.exe version             # known CLI verbs skip --cli (busybox style)
+snishaper.exe --cli tun config    # every other verb matches the standalone CLI
+```
+
+Rules:
+
+- An explicit marker (`--cli`, `--serve`) or a known CLI verb enters CLI mode; no arguments or GUI flags such as `--startup`/`--elevated` launch the normal graphical interface.
+- **Headless sessions** (session 0 / services / SSH / automation) always fall back to CLI mode: with no arguments the help is printed and the process exits 0 — it never hangs waiting for terminal input. This also lets automated installers (winget's post-install executable validation) pass their checks.
+- The interactive TUI is the default only for the standalone CLI binary; under the desktop binary's CLI mode `tui` prints a message that an interactive terminal is required.
+- `--serve` (spawned by `start`) runs the resident service loop; the desktop binary supports it too.
+
 ## Service Lifecycle
 
 | Command | Description |

@@ -18,7 +18,7 @@
 
 ```
 SniShaper/
-├── main.go              # 入口：Wails 应用装配 + 托盘初始化
+├── main.go              # 入口：会话守卫（无桌面→内置 CLI 模式）+ Wails 应用装配 + 托盘初始化
 ├── app/                 # Go 后端应用层
 │   ├── app_api.go       #   App 结构体与全部前端绑定 API
 │   ├── app_fragment.go  #   TLS 分片参数 API（读取/设置/重置）
@@ -36,10 +36,12 @@ SniShaper/
 │   └── core_admin_*.go  #   管理员提权
 ├── common/              # 跨平台工具（打开文件/URL、路径、崩溃日志、共享 TLS 校验类型）
 ├── internal/rulesguard/ # 数据守卫测试：内置规则覆盖校验（基于 snishaper-core 的 proxy.MatchDomainScore）
-├── cli/                 # headless CLI（构建标签 headless）
-│   ├── main.go          #   入口 + 命令分发
+├── internal/cliapp/     # CLI 分发器（无构建标签，双 flavor 共享）
+│   ├── entry.go         #   Run 入口 + 命令路由（GUI 内置 CLI 模式复用）
 │   ├── catalog.go       #   命令目录（help 与 TUI 的单一事实来源）
-│   └── tui.go           #   交互面板
+│   └── tui.go           #   交互面板（仅独立 CLI 二进制默认进入）
+├── cli/                 # 独立 headless CLI（构建标签 headless）
+│   └── main.go          #   薄壳入口，转调 internal/cliapp
 ├── frontend/src/        # React SPA，12 个页面
 │                        #   Dashboard、Proxies、Rules、Routing、DNS、
 │                        #   Evolution、Logs、Connections、Profiles、

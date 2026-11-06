@@ -24,6 +24,24 @@ go build -tags "headless with_gvisor" -o build/bin/snishaper-linux ./cli
 > [!IMPORTANT]
 > 构建标签必须包含 `with_gvisor`，否则 TUN 会报 "gVisor is not included in this build"。Linux 下使用 TUN 需以 root 运行。
 
+## 桌面端内置 CLI 模式
+
+桌面（GUI）二进制内置同一套 CLI 分发器，可以在不打开图形界面的情况下执行命令：
+
+```
+snishaper.exe --cli help          # 打印命令帮助
+snishaper.exe --cli status        # 查看服务状态
+snishaper.exe version             # 已知 CLI 动词可省略 --cli（busybox 风格）
+snishaper.exe --cli tun config    # 其余动词与独立 CLI 完全一致
+```
+
+规则：
+
+- 显式标记（`--cli`、`--serve`）或已知 CLI 动词 → 进入 CLI 模式；无参数或 `--startup`/`--elevated` 等 GUI 旗标 → 正常启动图形界面。
+- **无桌面会话**（session 0 / 服务 / SSH / 自动化环境）一律落到 CLI 模式：无参数时打印帮助并以退出码 0 结束，不会悬挂等待终端输入。这也让 winget 等自动化安装器的可执行文件验证能够通过。
+- 交互面板（TUI）仅独立 CLI 二进制默认进入；桌面二进制的 CLI 模式下 `tui` 会提示需要交互终端。
+- `--serve` 由 `start` 派生，用于常驻服务循环；桌面二进制同样支持。
+
 ## 服务生命周期
 
 | 命令 | 说明 |

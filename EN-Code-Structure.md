@@ -18,7 +18,7 @@ Repository layout for contributors and downstream developers. For conventions (n
 
 ```
 SniShaper/
-├── main.go              # Entry point: Wails app assembly + tray setup
+├── main.go              # Entry point: session guard (no desktop → bundled CLI mode) + Wails app assembly + tray setup
 ├── app/                 # Go backend application layer
 │   ├── app_api.go       #   App struct and all frontend-bound APIs
 │   ├── app_fragment.go  #   TLS fragmentation config API (get/set/reset)
@@ -36,10 +36,12 @@ SniShaper/
 │   └── core_admin_*.go  #   Admin elevation
 ├── common/              # Cross-platform helpers (open file/URL, paths, crash logs, shared TLS verification types)
 ├── internal/rulesguard/ # Data-guard tests: built-in rules coverage checks (based on snishaper-core's proxy.MatchDomainScore)
-├── cli/                 # Headless CLI (build tag: headless)
-│   ├── main.go          #   Entry + command dispatch
+├── internal/cliapp/     # CLI dispatcher (no build tag, shared by both flavours)
+│   ├── entry.go         #   Run entry + command routing (reused by the GUI's bundled CLI mode)
 │   ├── catalog.go       #   Command catalog (single source of truth for help and TUI)
-│   └── tui.go           #   Interactive panel
+│   └── tui.go           #   Interactive panel (default only for the standalone CLI binary)
+├── cli/                 # Standalone headless CLI (build tag: headless)
+│   └── main.go          #   Thin shell entry, delegates to internal/cliapp
 ├── frontend/src/        # React SPA, 12 pages
 │                        #   Dashboard, Proxies, Rules, Routing, DNS,
 │                        #   Evolution, Logs, Connections, Profiles,
