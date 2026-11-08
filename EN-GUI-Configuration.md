@@ -96,3 +96,13 @@ When loading the configuration at startup involves a version migration, field fi
 
 > [!IMPORTANT]
 > **Configuration Persistence**: All GUI changes are automatically persisted — rule edits go to the effective rules file (`rules/config.json`), so a rules update never overwrites them. You do not need to manually edit any files.
+
+### 13. Announcements
+
+The announcement strip at the top of the dashboard shows official maintenance notices, release updates and subscription changes, fetched from `https://jetcpp.ccwu.cc/api/notices` with a 10-minute cache:
+
+*   **Unread first**: the strip always shows the newest unread announcement; "View all" opens the history list and the close button marks the current one as read.
+*   **History archive**: history is sorted by publish time (pinned first); expired announcements stay listed but are dimmed.
+*   **Multilingual**: each announcement ships Chinese, English and Russian texts, following the UI language with Chinese fallback.
+*   **Offline fallback**: when the fetch fails, the local cache (`config/notices_cache.json`) is used with a staleness notice; nothing is shown when nothing was ever fetched.
+*   **Fetch order**: local proxy (when the proxy runs) → direct → CDN mirror, so censored networks need no extra configuration.
