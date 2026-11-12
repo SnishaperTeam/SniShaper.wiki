@@ -14,6 +14,7 @@
 - [ ] [代码结构](Code-Structure)
 - [ ] [Snishaper-Core 核心库](Snishaper-Core)
 - [ ] [CI 与 PR 自动化](CI-Automation)
+- [ ] [便携式自动更新器](Portable-Updater)
 - [ ] [常见问题与排障](FAQ)
 
 ---
@@ -32,6 +33,7 @@
 - [ ] [Code Structure](EN-Code-Structure)
 - [ ] [Snishaper-Core Library](EN-Snishaper-Core)
 - [ ] [CI & PR Automation](EN-CI-Automation)
+- [ ] [Portable Auto-Updater](EN-Portable-Updater)
 - [ ] [FAQ](EN-FAQ)
 
 ---
