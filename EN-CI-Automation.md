@@ -12,6 +12,7 @@ SniShaper uses a **single build workflow** (microsoft/winget-pkgs style) to driv
 | `.github/scripts/bots/common.sh` | Shared library: exemption list, `gh_retry`, `sync_labels` mutex groups, `bot_comment` anchor upsert |
 | `.github/scripts/bots/ci-diagnose.sh` | CI failure diagnosis: downloads failed job logs and produces the five-element diagnosis |
 | `.github/scripts/bots/labels.sh` | Label utilities |
+| `.github/workflows/sync-forks.yml` | Weekly fork audit: opens upstream sync PRs for stale forks, skips forks with an existing linked PR |
 
 Removed: `pr-ci.yml`, `ci-status.yml` (the old workflow_run chain, collapsed into `build.yml`).
 
@@ -52,6 +53,19 @@ One round: push → `ci-running` → (success: `ci-passed` + `syntax-review` / f
 ## CI failure diagnosis
 
 On CI failure the syntax-review-bot posts a **fresh** diagnosis comment per round (anchor `<!-- snishaper-bot:ci-diagnostic:<run_id> -->`) with five elements per failed job: pipeline/platform/arch, error type, location, summary (raw log line), and job/run links. Diagnostic logs are downloaded with the workflow's GITHUB_TOKEN (`actions: read`) via curl; do **not** add an `Accept: text/plain` header (the logs endpoint returns 415).
+
+## Weekly fork sync (sync-forks.yml)
+
+Runs every Monday at 04:19 UTC and can also be triggered manually with `workflow_dispatch`; `dry_run=true` reports without creating PRs.
+
+- Enumerates every fork via `GET /repos/SnishaperTeam/SniShaper/forks`, skipping archived and disabled repositories.
+- Uses the compare API on `fork default branch...SnishaperTeam:main`; `ahead_by == 0` means the fork is up to date.
+- For stale forks it opens a PR with `head=SnishaperTeam:main` and `base=<fork default branch>`. A fork with an open PR whose head repository is the upstream repository (or whose head repository was deleted but whose label is `SnishaperTeam:main`) is skipped.
+- The PR head is the upstream default branch, so later upstream commits land in the same PR automatically; after a merge the fork is current and the next run opens nothing.
+- Credential priority: `FORK_SYNC_TOKEN` -> `RENOVATE_TOKEN` -> `GITHUB_TOKEN`. Cross-repository PR creation needs a classic PAT with `public_repo`; with only `GITHUB_TOKEN` the job is forced into report-only mode.
+- Forks whose history was rewritten (`No common ancestor` from compare) and repositories that are no longer reachable are skipped. If a large compare response cannot be read, the job falls back to comparing branch SHAs, which still detects stale forks.
+- A single fork's API failure is a warning, not a job failure; the run ends with checked / created / skipped counts.
+- `SnishaperTeam/SniShaper-Fast` is not a GitHub fork (no fork relationship), so cross-repository PRs do not apply and it is out of scope.
 
 ## Known GitHub behaviors (pitfalls)
 
