@@ -47,6 +47,18 @@ updater.json
 
 更新器位于安装目录时会复制自身到 `%TEMP%` 并以独立进程续跑，避免文件占用；若清单带 `updater.name`，用 `MoveFileExW(DELAY_UNTIL_REBOOT)` 延迟替换自身。
 
+## GUI 内置更新路径
+
+安装版更新不再生成或启动任何脚本：GUI 找到同目录的 `SniShaperUpdater.exe` 就用 `ShellExecuteW` 启动它（`-config` 指向同目录 `updater.json`），更新器自己完成下载、验签、解压，并以正常界面启动 Inno 安装包。旧版本还没有更新器时，`.exe` 安装包回退为 `runas` 正常界面启动；便携 zip/7z 则提示手动下载安装包。`cmd.exe`、`powershell.exe`、`tar.exe`、`7z.exe` 全部不在更新链路里。
+
+安装包会随附 `SniShaperUpdater.exe` 与 `updater.json`（CI 生成，含 manifest 地址、该架构的 AppId、Ed25519 公钥）。
+
+## 发版公告
+
+`publish` 任务在 release 发布后自动登录公告后台并发一条公告：先 `POST https://jetcpp.ccwu.cc/api/admin/session` 取 token，再 `POST https://jetcpp.ccwu.cc/api/notices`。公告包含中/英/俄三语标题与正文、`important`/`info` 级别、发布时间，以及指向具体 release 页面的外链；公告 id 取 `release-<tag>`，重复发版会替换同一条而不是堆积。凭据放在仓库 secret（`ANNOUNCEMENT_ADMIN_EMAIL`、`ANNOUNCEMENT_ADMIN_PASSWORD`），缺失时跳过该步骤，不影响发版。
+
+CI 需要的 secret 还有 `UPDATER_ED25519_SEED`（清单签名种子，32 字节 base64）。
+
 ## Inno Setup 要求
 
 `AppId` 稳定（`{AppId}_is1` 卸载项唯一）、`PrivilegesRequired=admin`（不要 `PrivilegesRequiredOverridesAllowed=dialog`，否则会出现 HKLM/HKCU 双卸载项）、`UsePreviousAppDir=yes`、`CloseApplications=yes`、`RestartApplications=no`、`Uninstallable=yes`、`[Files] Flags: ignoreversion overwritereadonly restartreplace`、`[Registry]` 写版本与安装目录。完整示例见仓库 `docs/inno-setup-upgrade.iss.example` 与设计文档 `docs/portable-updater.md`。
