@@ -12,8 +12,10 @@
 ## Build
 
 ```powershell
-.\build_windows.ps1 -Updater -Arch x64,x86,arm64 -Silent
+.\build_windows.ps1 -Build all -Silent
 ```
+
+A plain build is enough, no extra switch. Every Windows GUI target also compiles the matching `SniShaperUpdater.exe`, writes an `updater.json` and places both in `build\bin\gui\Windows\<arch>\`.
 
 Or build it on its own:
 
@@ -51,7 +53,7 @@ When the updater lives inside the install directory it copies itself to `%TEMP%`
 
 Windows updates no longer generate or launch any script. The GUI looks for `SniShaperUpdater.exe` next to the application and starts it with `ShellExecuteW` (`-config` pointing at the sibling `updater.json`); the updater performs the download, signature check and extraction, then starts the Inno Setup installer in normal interactive mode. On installations that predate the updater, the `.exe` asset falls back to `runas` with a normal installer UI; portable zip/7z assets now report that the installer must be downloaded manually. `cmd.exe`, `powershell.exe`, `tar.exe` and `7z.exe` are no longer part of the update path.
 
-The installer and the portable zip both ship `SniShaperUpdater.exe` together with an `updater.json` (manifest URL, per-architecture AppId, Ed25519 public key). After extracting the portable archive the application and the updater sit side by side, so the in-app update starts the updater directly. The MSIX package does not carry the updater: sandboxed apps may not download and execute an unsigned executable.
+The installer, the portable zip and the MSIX package all ship `SniShaperUpdater.exe` together with an `updater.json` (manifest URL, per-architecture AppId, Ed25519 public key), because every artifact is packed from the GUI output folder. After extracting the portable archive the application and the updater sit side by side, so the in-app update starts the updater directly. The updater inside the MSIX is signed with the package, but a sandboxed app still cannot download and execute new files at runtime, so MSIX updates stay with the store.
 
 ## Release announcement
 

@@ -12,10 +12,10 @@
 ## 构建
 
 ```powershell
-.\build_windows.ps1 -Updater -Arch x64,x86,arm64 -Silent
+.\build_windows.ps1 -Build all -Silent
 ```
 
-或单独编译：
+普通构建即可，不需要额外参数。每个 Windows GUI 目标构建时都会顺带编译对应架构的 `SniShaperUpdater.exe`、生成 `updater.json`，并把两者放进 `build\bin\gui\Windows\<arch>\`。
 
 ```powershell
 $env:GOOS='windows'; $env:CGO_ENABLED='0'
@@ -51,7 +51,7 @@ updater.json
 
 安装版更新不再生成或启动任何脚本：GUI 找到同目录的 `SniShaperUpdater.exe` 就用 `ShellExecuteW` 启动它（`-config` 指向同目录 `updater.json`），更新器自己完成下载、验签、解压，并以正常界面启动 Inno 安装包。旧版本还没有更新器时，`.exe` 安装包回退为 `runas` 正常界面启动；便携 zip/7z 则提示手动下载安装包。`cmd.exe`、`powershell.exe`、`tar.exe`、`7z.exe` 全部不在更新链路里。
 
-安装包与便携 zip 都会随附 `SniShaperUpdater.exe` 与 `updater.json`（配置含 manifest 地址、该架构的 AppId、Ed25519 公钥）。便携用户解压后主程序与更新器同目录，GUI 点更新即直接启动更新器。MSIX 不含更新器：沙箱应用不允许下载并执行未随包签名的可执行文件。
+安装包、便携 zip 与 MSIX 都会随附 `SniShaperUpdater.exe` 与 `updater.json`（配置含 manifest 地址、该架构的 AppId、Ed25519 公钥）：三类产物都从 GUI 输出目录打包。便携用户解压后主程序与更新器同目录，GUI 点更新即直接启动更新器。MSIX 里的更新器随包签名，但沙箱应用不能运行时下载执行新文件，MSIX 更新仍由系统商店负责。
 
 ## 发版公告
 
