@@ -83,7 +83,7 @@ App API (app/app_api.go)
 - 上游拨号 DoH 回退：主候选（规则 upstream / CF 优选池 / DoH 解析）全部失败后，用 DoH 重新解析目标域名再试一次（绝不退回系统 DNS —— TUN 下会被劫持成 fake-ip）；仍失败才向客户端回 502，日志带 `502 (local)` 标记，用于区分本地错误与上游透传状态码。
 - 核心进程 RPC 隔离：核心与客户端之间用一次性 token 鉴权（`Ping`/`Shutdown` 均需校验），避免重叠实例误杀新核心。
 - 上游请求走系统代理：公告、更新检查/下载等所有访问上游服务（GitHub）的请求优先走系统代理（`pkg/sysproxy` 的 `UpstreamProxyFunc()`，探测结果带 TTL 缓存），系统代理不可用时回落直连。
-- 自更新分工：主程序负责检查更新（`releases.atom` 快路径避免 GitHub API 限流，有新版才调一次 API）与下载（进度事件 + 镜像源）；更新器 `SniShaperUpdater.exe` 只负责 sha256 校验、解压与安装（`-package`/`-sha256`），自身零网络请求。安装分两种：包内含 Inno 安装器时走 runas 安装流程；扁平便携包（含 `snishaper.exe`、无安装器）则结束应用进程后原地覆盖应用目录，再重新拉起主程序（运行中的更新器先改名让位，旧文件重启后删除）。
+- 自更新分工：主程序负责检查更新（`releases.atom` 快路径避免 GitHub API 限流，有新版才调一次 API）与下载（进度事件 + 镜像源）；更新器 `SniShaperUpdater.exe` 只负责 sha256 校验、解压与安装（`-package`/`-sha256`），自身零网络请求。安装分两种：包内含 Inno 安装器时走 runas 安装流程；扁平便携包（含 `snishaper.exe`、无安装器）则结束应用进程后原地覆盖应用目录，再重新拉起主程序（运行中的更新器先改名让位，旧文件重启后删除；`config/settings.json` 与 `rules/config.json` 属于用户数据，覆盖时保留不动，由应用内页面管理）。
 
 ## 前端样式约定
 
