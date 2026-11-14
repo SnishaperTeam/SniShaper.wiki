@@ -74,3 +74,7 @@ CI 失败时，syntax-review-bot 对该轮**新发一条**诊断评论（`<!-- s
 - **`secrets` 上下文不可用于 job 级 `if`**（报 `Unrecognized named-value: 'secrets'`，工作流 0 作业直接失败）——需要按 secret 是否存在分流时只能在 step 级判断，或改用 `github.actor` 等条件。
 - PR 分支的 merge-base 过旧时，与 main 的平行 cherry-pick 会使 merge ref 变脏，synchronize 触发被丢弃。**测试/功能分支务必基于最新 main**。
 - 机器人写标签不会重新触发 build（`labeled` 不是触发器类型），因此不存在 标签→工作流→标签 的反馈环。
+
+## 发版公告的 AI 多语言摘要（`_release_pipeline.yml`）
+
+发布流水线在发版后会向公告服务（`/api/notices`）发布应用内公告。公告正文由 AI 总结：`.github/scripts/generate-notice-summaries.ps1` 用 LLM（优先 `LLM_API_KEY` 指向的 OpenAI 兼容 API，回退本地 Ollama）把发版说明的 Changes 部分总结成中文/英文/俄文三份**纯文本**，写入 `notice-summaries.md`（`## zh` / `## en` / `## ru` 三节）；公告步骤解析该文件分别填入 `body` / `body_en` / `body_ru`。LLM 不可用或输出不合法时自动回退为原始 Changes 文本，公告发布步骤 `continue-on-error`，绝不阻塞发版。

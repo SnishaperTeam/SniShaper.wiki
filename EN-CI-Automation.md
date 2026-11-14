@@ -74,3 +74,7 @@ Runs every Monday at 04:19 UTC and can also be triggered manually with `workflow
 - **The `secrets` context is not available in job-level `if`** (fails with `Unrecognized named-value: 'secrets'`; the workflow dies with zero jobs) — branching on secret presence must be done at step level, or via conditions like `github.actor`.
 - When a PR branch's merge-base is old, parallel cherry-picks against main dirty the merge ref and synchronize triggers get dropped. **Always base test/feature branches on the latest main.**
 - Bot label writes never re-trigger the build (`labeled` is not a trigger type), so there is no label → workflow → label feedback loop.
+
+## AI-localized release announcements (`_release_pipeline.yml`)
+
+After publishing a release, the pipeline posts an in-app announcement to the notice service (`/api/notices`). The announcement bodies are AI-summarized: `.github/scripts/generate-notice-summaries.ps1` uses an LLM (the OpenAI-compatible API behind `LLM_API_KEY` first, falling back to local Ollama) to summarize the Changes section of the release notes into three **plain-text** summaries — Chinese, English and Russian — written to `notice-summaries.md` (`## zh` / `## en` / `## ru` sections). The announcement step parses that file into `body` / `body_en` / `body_ru`. When the LLM is unavailable or its output is invalid, the step falls back to the raw Changes text; the announcement steps are `continue-on-error` and never block a release.

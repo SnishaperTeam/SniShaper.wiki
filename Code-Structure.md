@@ -9,7 +9,7 @@
 | 层 | 技术 |
 |---|---|
 | 后端 | Go 1.27+，Wails v3 绑定 |
-| 前端 | React 19 + TypeScript + MUI + Vite，`@iconify/react` 图标（Material Symbols / MDI，离线打包） |
+| 前端 | React 19 + TypeScript + **HeroUI v3**（`@heroui/react` + `@heroui/styles`，基于 React Aria Components）+ **Tailwind CSS v4** + Vite；`@iconify/react` 图标（Material Symbols / MDI，离线打包） |
 | 核心 | Mihomo 衍生核心进程（`with_gvisor` 标签构建，TUN 依赖 gVisor） |
 | 核心库 | [snishaper-core](https://github.com/SnishaperTeam/snishaper-core)（代理/规则/DoH/证书/TUN，独立仓库，经 `go.mod` 依赖） |
 | 打包 | Windows MSIX（PFX 签名）、跨平台 CLI 12 目标矩阵 |
@@ -28,7 +28,7 @@ SniShaper/
 │   ├── app_system.go    #   系统代理开关（注册表写入）
 │   ├── autostart_*.go   #   开机自启（Windows: 任务计划程序；Linux/macOS: 平台实现）
 │   ├── app_tray*.go     #   托盘：构建、会话监听（解锁/Explorer 重启恢复）、reshow
-│   └── app_update*.go   #   版本检查、下载与自更新安装
+│   └── app_update*.go   #   版本检查（releases.atom 免配额快路径 + GitHub API）、下载（含进度事件与镜像源）与自更新安装
 ├── core/                # 核心进程管理
 │   ├── core_client.go   #   核心进程拉起、RPC 客户端（带 token 鉴权）
 │   ├── core_api.go      #   核心内 RPC 服务（Ping/Shutdown 需 token 校验）
@@ -42,14 +42,23 @@ SniShaper/
 │   └── tui.go           #   交互面板（仅独立 CLI 二进制默认进入）
 ├── cli/                 # 独立 headless CLI（构建标签 headless）
 │   └── main.go          #   薄壳入口，转调 internal/cliapp
+├── updater/             # 便携更新器（Windows，产物 SniShaperUpdater.exe）
+│   ├── main.go          #   CLI：-config <json> -package <本地包> -sha256 <哈希>
+│   └── …                #   只做 sha256 校验、解压、Authenticode 验证、安装；零网络请求
 ├── frontend/src/        # React SPA，12 个页面
 │                        #   Dashboard、Proxies、Rules、Routing、DNS、
 │                        #   Evolution、Logs、Connections、Profiles、
 │                        #   Settings、About、Welcome
+│   ├── components/      #   共享层：Modal、ToastProvider、Sidebar、WindowControls、
+│                        #   Tutorial、RuleForm、ECHProfileForm、NAT64ProfileForm
+│   ├── theme/           #   仅外观模式（light / dark / system → <html class="dark">）
+│   ├── i18n/            #   zh / en / ru 三语文案与 useTranslation
+│   ├── lib/             #   icons.tsx（iconify 图标集）、toast.ts、utils.ts
+│   └── index.css        #   全局样式，只有 Tailwind + HeroUI 两条 @import
 ├── common/              # 跨平台工具（打开文件/URL、路径、崩溃日志）
 ├── rules/config.json    # 站点组规则（有效状态，~3800 行）：MITM/ECH/SNI 伪装配置；可直接手编，更新时自动保留本地修改
 ├── rules/config.upstream.json # 上游备份（运行时生成，gitignored）：规则更新整体替换；「恢复默认」从这里取回
-├── config/settings.json # 应用设置：端口、TUN（栈/网卡名）、主题与外观模式、TLS 分片、Cloudflare IP 等
+├── config/settings.json # 应用设置：端口、TUN（栈/网卡名）、外观模式、TLS 分片、Cloudflare IP 等
 └── docs/                # build / Platform / 贡献指南 / 协作条款等文档
 ```
 
@@ -73,6 +82,20 @@ App API (app/app_api.go)
 - TUN 数据面：TUN 只做**域名嗅探重建**（fake-ip 反查失败时读首包嗅探 SNI），**绝不改写 ClientHello** —— TLS 转录哈希覆盖整个握手包，中途改字节会导致 bad record MAC；SNI 伪装只在 TLS 端点侧（MITM 出站重放）进行。
 - 上游拨号 DoH 回退：主候选（规则 upstream / CF 优选池 / DoH 解析）全部失败后，用 DoH 重新解析目标域名再试一次（绝不退回系统 DNS —— TUN 下会被劫持成 fake-ip）；仍失败才向客户端回 502，日志带 `502 (local)` 标记，用于区分本地错误与上游透传状态码。
 - 核心进程 RPC 隔离：核心与客户端之间用一次性 token 鉴权（`Ping`/`Shutdown` 均需校验），避免重叠实例误杀新核心。
+- 上游请求走系统代理：公告、更新检查/下载等所有访问上游服务（GitHub）的请求优先走系统代理（`pkg/sysproxy` 的 `UpstreamProxyFunc()`，探测结果带 TTL 缓存），系统代理不可用时回落直连。
+- 自更新分工：主程序负责检查更新（`releases.atom` 快路径避免 GitHub API 限流，有新版才调一次 API）与下载（进度事件 + 镜像源）；更新器 `SniShaperUpdater.exe` 只负责 sha256 校验、解压与安装（`-package`/`-sha256`），自身零网络请求。安装分两种：包内含 Inno 安装器时走 runas 安装流程；扁平便携包（含 `snishaper.exe`、无安装器）则结束应用进程后原地覆盖应用目录，再重新拉起主程序（运行中的更新器先改名让位，旧文件重启后删除）。
+
+## 前端样式约定
+
+前端已统一到 **HeroUI v3（React Aria Components）+ Tailwind CSS v4**，MUI 与 emotion 已完全移除。
+
+- 组件一律从 `@heroui/react` 导入；复合组件用点号子组件（`Card.Header`、`Modal.Dialog`、`Select.Trigger`、`Table.Row`），不用 v2 的扁平子组件，也不引 `@nextui-org/*`。
+- 视觉只由 HeroUI 默认变体、尺寸与默认主题决定：禁止 `sx`、`styled()`、`makeStyles`、`createTheme` 的视觉定制，禁止覆盖 `.heroui-*` BEM 类或 `--heroui-*` / OKLCH 变量。
+- HeroUI 不提供布局组件，布局用 Tailwind 工具类（`flex` / `grid` / `gap-*` / `p-*`），且不得侵入 HeroUI 组件内部去改其呈现。
+- v3 无需 `<Provider>` 包裹；暗色走官方机制，即 `<html class="dark">`，由 `src/theme/index.ts` 的 `applyThemeMode()` 应用。应用只提供 亮 / 暗 / 跟随系统 三种外观模式（`localStorage.appearance-mode` + 后端 `SetAppearanceMode`），不再提供多套配色主题。
+- 交互事件用 React Aria 语义：按钮 `onPress`，开关 `isSelected` + `onChange`，选择器 `selectedKey` + `onSelectionChange`，禁用用 `isDisabled`，加载态用 `isPending`。
+- 全局样式只有 `src/index.css` 两行 `@import`（先 `tailwindcss` 后 `@heroui/styles`），不在此之上追加视觉补丁。
+- 校验顺序：`cd frontend && ./node_modules/.bin/tsc --noEmit` → `bun run build`。
 
 ## 构建与测试
 

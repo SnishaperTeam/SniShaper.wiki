@@ -9,7 +9,7 @@ Repository layout for contributors and downstream developers. For conventions (n
 | Layer | Technology |
 |---|---|
 | Backend | Go 1.27+, Wails v3 bindings |
-| Frontend | React 19 + TypeScript + MUI + Vite, `@iconify/react` icons (Material Symbols / MDI, bundled offline) |
+| Frontend | React 19 + TypeScript + **HeroUI v3** (`@heroui/react` + `@heroui/styles`, built on React Aria Components) + **Tailwind CSS v4** + Vite; `@iconify/react` icons (Material Symbols / MDI, bundled offline) |
 | Core | Mihomo-derived core process (built with the `with_gvisor` tag; TUN depends on gVisor) |
 | Core library | [snishaper-core](https://github.com/SnishaperTeam/snishaper-core) (proxy/rules/DoH/certs/TUN, separate repo, consumed via `go.mod`) |
 | Packaging | Windows MSIX (PFX-signed), 12-target cross-platform CLI matrix |
@@ -28,7 +28,7 @@ SniShaper/
 │   ├── app_system.go    #   System proxy toggle (registry writes)
 │   ├── autostart_*.go   #   Autostart (Windows: Task Scheduler; Linux/macOS: per-OS impls)
 │   ├── app_tray*.go     #   Tray: build, session watch (unlock/Explorer-restart recovery), reshow
-│   └── app_update*.go   #   Version check, download and self-update install
+│   └── app_update*.go   #   Version check (rate-limit-free releases.atom fast path + GitHub API), download (progress events + mirrors) and self-update install
 ├── core/                # Core process management
 │   ├── core_client.go   #   Core process launch, RPC client (token-authenticated)
 │   ├── core_api.go      #   In-core RPC service (Ping/Shutdown require token match)
@@ -42,14 +42,23 @@ SniShaper/
 │   └── tui.go           #   Interactive panel (default only for the standalone CLI binary)
 ├── cli/                 # Standalone headless CLI (build tag: headless)
 │   └── main.go          #   Thin shell entry, delegates to internal/cliapp
+├── updater/             # Portable updater (Windows, builds SniShaperUpdater.exe)
+│   ├── main.go          #   CLI: -config <json> -package <local package> -sha256 <hash>
+│   └── …                #   sha256 verify, extract, Authenticode check, install; zero network requests
 ├── frontend/src/        # React SPA, 12 pages
 │                        #   Dashboard, Proxies, Rules, Routing, DNS,
 │                        #   Evolution, Logs, Connections, Profiles,
 │                        #   Settings, About, Welcome
+│   ├── components/      #   Shared layer: Modal, ToastProvider, Sidebar, WindowControls,
+│                        #   Tutorial, RuleForm, ECHProfileForm, NAT64ProfileForm
+│   ├── theme/           #   Appearance mode only (light / dark / system -> <html class="dark">)
+│   ├── i18n/            #   zh / en / ru copy and useTranslation
+│   ├── lib/             #   icons.tsx (iconify icon set), toast.ts, utils.ts
+│   └── index.css        #   Global styles: just the Tailwind + HeroUI @imports
 ├── common/              # Cross-platform helpers (open file/URL, paths, crash logs)
 ├── rules/config.json    # Site-group rules (effective state, ~3800 lines): MITM/ECH/SNI-fake configs; hand-editable, local edits survive updates
 ├── rules/config.upstream.json # Upstream backup (created at runtime, gitignored): replaced wholesale by rule updates; "Revert to default" restores from here
-├── config/settings.json # App settings: ports, TUN (stack/adapter name), theme & appearance mode, TLS fragmentation, Cloudflare IPs, etc.
+├── config/settings.json # App settings: ports, TUN (stack/adapter name), appearance mode, TLS fragmentation, Cloudflare IPs, etc.
 └── docs/                # build / Platform / contributing / collaborator agreement docs
 ```
 
@@ -73,6 +82,20 @@ App API (app/app_api.go)
 - TUN data plane: TUN only **sniffs domains for routing rebuild** (reads the first packet for SNI when fake-ip reverse lookup fails) and **never rewrites the ClientHello** — the TLS transcript hash covers the entire handshake, and modifying bytes in transit causes bad record MAC errors. SNI masquerading happens only at the TLS endpoint (MITM outbound replay).
 - Upstream dial DoH fallback: when all primary candidates (rule upstream / CF IP pool / DoH resolution) fail, the target domain is re-resolved via DoH and retried once (never via system DNS — under TUN it returns fake-ip); only after the fallback fails does the proxy answer 502, logged with a `502 (local)` marker to distinguish local errors from pass-through upstream status codes.
 - Core RPC isolation: the core and its client authenticate with a one-shot token (`Ping`/`Shutdown` both verify it), so overlapping instances cannot kill a freshly started core.
+- Upstream requests go through the system proxy: every request to upstream services (GitHub) — notices, update checks/downloads — prefers the system proxy (`UpstreamProxyFunc()` in `pkg/sysproxy`, probe result cached with TTL) and falls back to a direct connection when it is unreachable.
+- Self-update split: the main app handles version checks (the `releases.atom` fast path avoids GitHub API rate limits; the API is called once only when a newer release exists) and downloads (progress events + mirrors); the `SniShaperUpdater.exe` only verifies the sha256, extracts and installs (`-package`/`-sha256`) — it makes zero network requests. Installation has two modes: if the package contains an Inno Setup installer it runs via runas; a flat portable package (contains `snishaper.exe`, no installer) is installed by closing the app processes, overwriting the application directory in place, and relaunching the app (the running updater renames itself aside first; the old copy is deleted on reboot).
+
+## Frontend Styling Conventions
+
+The frontend is unified on **HeroUI v3 (React Aria Components) + Tailwind CSS v4**; MUI and emotion have been removed entirely.
+
+- Import every component from `@heroui/react` and use the dot-notation subcomponents (`Card.Header`, `Modal.Dialog`, `Select.Trigger`, `Table.Row`). Do not use the v2 flat subcomponents or import from `@nextui-org/*`.
+- Appearance is decided solely by HeroUI's default variants, sizes and default theme: no `sx`, `styled()`, `makeStyles` or `createTheme` visual customization, and no overrides of `.heroui-*` BEM classes or `--heroui-*` / OKLCH variables.
+- HeroUI ships no layout components; lay out with Tailwind utilities (`flex` / `grid` / `gap-*` / `p-*`) and never reach inside a HeroUI component to change how it renders.
+- v3 needs no `<Provider>` wrapper. Dark mode uses the official mechanism, i.e. `<html class="dark">`, applied by `applyThemeMode()` in `src/theme/index.ts`. The app offers only Light / Dark / Follow system (`localStorage.appearance-mode` plus the backend `SetAppearanceMode`) and no longer ships multiple color themes.
+- Interactive props follow React Aria semantics: `onPress` on buttons, `isSelected` + `onChange` on switches, `selectedKey` + `onSelectionChange` on pickers, `isDisabled` for disabled state and `isPending` for loading state.
+- Global styles are just the two `@import`s in `src/index.css` (`tailwindcss` first, then `@heroui/styles`), with no visual patches layered on top.
+- Validation order: `cd frontend && ./node_modules/.bin/tsc --noEmit` then `bun run build`.
 
 ## Build and Test
 
