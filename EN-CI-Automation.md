@@ -28,7 +28,7 @@ Key points:
 
 - **Gate**: the matrix only runs when the PR author is exempt or the PR carries the `cla-signed` label; otherwise everything is skipped (neutral grey, not a red X).
 - **Concurrency**: one build per PR (`build-<PR-number>` group); a newer push cancels the stale matrix.
-- **tests job**: removed — CI is build-and-smoke only; the regression tests (`go test -race -tags with_gvisor ./...` plus the frontend `tsc --noEmit`) are run locally by developers, scope in `docs/regression-tests_EN.md` in the repository.
+- **tests job**: reintroduced as the `test & vet` job (windows-latest, parallel to the build matrix): `go vet -tags with_gvisor ./...` + `go test -tags with_gvisor ./...` + frontend `npm ci` then `tsc --noEmit`, wired into the `ci` summary job's needs; a failure turns the `ci` check red. `-race` and benchmarks still run locally by developers (`docs/regression-tests_EN.md`, `docs/benchmarks.md` in the repository).
 - **Performance benchmarks**: CI does not run benchmarks (shared runners are too noisy); developers validate performance changes on their own machines with benchstat — methodology in `docs/benchmarks_EN.md` in the repository.
 - **ci job**: a stable single-point summary check name for branch protection.
 - **bot-report job**: after the build, the syntax-review-bot posts comments and writes labels.
@@ -71,6 +71,7 @@ Runs every Monday at 04:19 UTC and can also be triggered manually with `workflow
 
 - **A push that carries workflow-file changes drops its own synchronize trigger** — the new workflow definition only takes effect from the next push.
 - **Dependabot-triggered runs receive no repo secrets** — `pull_request` runs initiated by Dependabot get no secrets injected, so the syntax-bot App credentials are empty. The `mark CI running` and `bot-report` jobs therefore carry `github.actor != 'dependabot[bot]'` in their `if`: Dependabot runs skip these two steps (the build matrix still runs), while human-triggered runs drive the state machine normally.
+- **Fork PRs' `pull_request` runs likewise receive no repo secrets** — `mark CI running` and `bot-report` therefore also carry a `!github.event.pull_request.head.repo.fork` guard: fork PRs skip those two jobs while build and test still run.
 - **The `secrets` context is not available in job-level `if`** (fails with `Unrecognized named-value: 'secrets'`; the workflow dies with zero jobs) — branching on secret presence must be done at step level, or via conditions like `github.actor`.
 - When a PR branch's merge-base is old, parallel cherry-picks against main dirty the merge ref and synchronize triggers get dropped. **Always base test/feature branches on the latest main.**
 - Bot label writes never re-trigger the build (`labeled` is not a trigger type), so there is no label → workflow → label feedback loop.

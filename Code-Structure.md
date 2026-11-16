@@ -26,7 +26,7 @@ SniShaper/
 │   ├── app_recovery.go  #   启动时恢复上次异常退出遗留的系统代理（崩溃安全）
 │   ├── app_diag.go      #   诊断包导出（脱敏快照 + 日志，只读）
 │   ├── app_system.go    #   系统代理开关（注册表写入）
-│   ├── autostart_*.go   #   开机自启（Windows: 任务计划程序；Linux/macOS: 平台实现）
+│   ├── autostart_*.go   #   开机自启（Windows: 任务计划程序/服务/注册表三种可选方式，见设置页；Linux/macOS: 平台实现）
 │   ├── app_tray*.go     #   托盘：构建、会话监听（解锁/Explorer 重启恢复）、reshow
 │   └── app_update*.go   #   版本检查（releases.atom 免配额快路径 + GitHub API）、下载（含进度事件与镜像源）与自更新安装
 ├── core/                # 核心进程管理

@@ -26,7 +26,7 @@ SniShaper/
 │   ├── app_recovery.go  #   Startup recovery of a leftover system proxy (crash safety)
 │   ├── app_diag.go      #   Diagnostic package export (sanitized snapshot + logs, read-only)
 │   ├── app_system.go    #   System proxy toggle (registry writes)
-│   ├── autostart_*.go   #   Autostart (Windows: Task Scheduler; Linux/macOS: per-OS impls)
+│   ├── autostart_*.go   #   Autostart (Windows: selectable Task Scheduler / service / registry method, see Settings; Linux/macOS: per-OS impls)
 │   ├── app_tray*.go     #   Tray: build, session watch (unlock/Explorer-restart recovery), reshow
 │   └── app_update*.go   #   Version check (rate-limit-free releases.atom fast path + GitHub API), download (progress events + mirrors) and self-update install
 ├── core/                # Core process management

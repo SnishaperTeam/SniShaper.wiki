@@ -28,7 +28,7 @@ SniShaper 使用**单一 build 工作流**（microsoft/winget-pkgs 风格）驱�
 
 - **门禁（gate）**：PR 作者在豁免名单中或带 `cla-signed` 标签才放行；否则整个矩阵跳过（中性灰，不是红叉）。
 - **并发**：每个 PR 一个并发组（`build-<PR号>`），新推送取消旧的过期矩阵。
-- **tests 任务**：已移除——CI 只做构建冒烟；回归测试（`go test -race -tags with_gvisor ./...` + 前端 `tsc --noEmit`）由开发者本地运行，范围见仓库 `docs/regression-tests.md`。
+- **tests 任务**：已重新引入为 `test & vet` 任务（windows-latest，与构建矩阵并行）：`go vet -tags with_gvisor ./...` + `go test -tags with_gvisor ./...` + 前端 `npm ci` 后 `tsc --noEmit`，并纳入 `ci` 汇总任务的 needs；失败即红 `ci` 检查。`-race` 基准仍由开发者本地跑（`docs/regression-tests.md`、`docs/benchmarks.md`）。
 - **性能基准**：CI 不跑基准（共享 runner 噪声大），由开发者本机用 benchstat 对比验证性能改动，方法见仓库 `docs/benchmarks.md`。
 - **ci 任务**：稳定的单点汇总检查名，供分支保护引用。
 - **bot-report 任务**：构建结束后由 syntax-review-bot 发评论、写标签。
@@ -71,6 +71,7 @@ CI 失败时，syntax-review-bot 对该轮**新发一条**诊断评论（`<!-- s
 
 - **携带 workflow 文件变更的推送会丢弃自身的 synchronize 触发**——新工作流定义从下一次推送才生效。
 - **Dependabot 触发的运行拿不到仓库 secrets**——Dependabot 发起的 `pull_request` 运行不注入 secrets，syntax-bot 的 App 凭据为空。`mark CI running` 与 `bot-report` 两个作业的 `if` 因此加了 `github.actor != 'dependabot[bot]'`：Dependabot 运行中跳过这两步（构建矩阵照常跑），人类触发的运行正常执行状态机。
+- **Fork PR 的 `pull_request` 运行同样拿不到仓库 secrets**——`mark CI running` 与 `bot-report` 因此还带 `!github.event.pull_request.head.repo.fork` 守卫：fork PR 跳过这两个作业，构建与测试照常跑。
 - **`secrets` 上下文不可用于 job 级 `if`**（报 `Unrecognized named-value: 'secrets'`，工作流 0 作业直接失败）——需要按 secret 是否存在分流时只能在 step 级判断，或改用 `github.actor` 等条件。
 - PR 分支的 merge-base 过旧时，与 main 的平行 cherry-pick 会使 merge ref 变脏，synchronize 触发被丢弃。**测试/功能分支务必基于最新 main**。
 - 机器人写标签不会重新触发 build（`labeled` 不是触发器类型），因此不存在 标签→工作流→标签 的反馈环。

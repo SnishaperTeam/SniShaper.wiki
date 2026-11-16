@@ -8,7 +8,7 @@ This is the complete usage overview of SniShaper. Follow the first four sections
 
 1. Download the latest stable Windows build from [Releases](https://github.com/SnishaperTeam/SniShaper/releases) (Linux GUI and cross-platform CLI builds are also available — see [Platform_EN.md](https://github.com/SnishaperTeam/SniShaper/blob/main/docs/Platform_EN.md)).
 2. Unzip and run `SniShaper.exe`.
-3. **Run as administrator** is recommended: system proxy writes and TUN mode require elevation; autostart (via Task Scheduler) also requires it, and once configured it launches at logon **without a UAC prompt**.
+3. **Run as administrator** is recommended: system proxy writes and TUN mode require elevation; autostart (Task Scheduler by default) also requires it, and once configured it launches at logon **without a UAC prompt**.
 4. To build from source, see [build_EN.md](https://github.com/SnishaperTeam/SniShaper/blob/main/docs/build_EN.md) (12-target artifact matrix).
 
 ## 2. Install the Root Certificate (required for MITM / QUIC)
@@ -64,7 +64,10 @@ GFWList-based suffix matching auto-identifies blocked domains, covering sites no
 
 ## 8. Autostart
 
-- **GUI**: enable autostart in Settings. It uses the Windows Task Scheduler (`LogonTrigger` + `HighestAvailable`): after running the app as admin once, it starts at logon **without a UAC prompt**; upgrades automatically clean up the legacy registry Run value to prevent double-launch.
+- **GUI**: enable autostart in Settings and pick the registration mechanism under "Autostart method" (exactly one stays registered; switching cleans up the previous one):
+    - **Task Scheduler** (default): `LogonTrigger` + `HighestAvailable`, starts at logon **without a UAC prompt**;
+    - **Windows service**: installs the `SniShaperAutostart` service (a session-0 host process that launches the UI in the user session with the elevated token — also **no UAC prompt**);
+    - **Registry**: HKCU `Run` value, starts unelevated at logon and self-elevates (**one UAC prompt**).
 - **CLI**: `snishaper autostart on --with-proxy` enables a separate autostart entry for the CLI service (independent from the desktop app); turn it off with `autostart off`.
 
 ## 9. Command Line (CLI)
