@@ -106,3 +106,11 @@ The announcement strip at the top of the dashboard shows official maintenance no
 *   **Multilingual**: each announcement ships Chinese, English and Russian texts, following the UI language with Chinese fallback.
 *   **Offline fallback**: when the fetch fails, the local cache (`config/notices_cache.json`) is used with a staleness notice; nothing is shown when nothing was ever fetched.
 *   **Fetch order**: local proxy (when the proxy runs) → direct → CDN mirror, so censored networks need no extra configuration.
+
+### 14. Listen Address
+
+The "Listen Address" input on the Settings page (next to the port setting) controls the address the local proxy binds to, stored as `listen_address` in settings.json (default `127.0.0.1`):
+
+*   **Accepted values**: an IPv4 / IPv6 address, or empty for the default. The frontend does a basic format check, the backend `net.ParseIP` check is authoritative, and saving an invalid address shows an error toast.
+*   **All interfaces**: with `0.0.0.0` (all IPv4) or `::` (all IPv6), local consumers such as the system proxy and TUN still point at `127.0.0.1`, so no extra configuration is needed.
+*   **Wiring**: after saving, a running proxy restarts on the new address (otherwise the config reloads); the dashboard connection info and the CLI `status` output show the actual address.

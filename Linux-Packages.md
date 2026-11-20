@@ -28,4 +28,14 @@ chmod +x SniShaper-<版本>-amd64.AppImage && ./SniShaper-<版本>-amd64.AppImag
 
 - 升级：包管理器只替换 `/usr` 下的包属文件。
 - 卸载：`apt remove snishaper` / `dnf remove snishaper`；AppImage 删除文件即卸载。
-- **用户数据（配置/规则/日志/证书，位于 `~/.config/snishaper`）永不被升级或卸载触碰**，可手动删除。
+- **用户数据永不被升级或卸载触碰**，可手动删除；存放位置见下节。
+
+## 数据目录与迁移
+
+与 Windows 一致，配置与规则采用**便携式布局**：`config/settings.json` 与 `rules/config.json` 存放在二进制所在目录旁（解压即用、编辑即生效）。证书与日志仍在用户目录 `~/.config/snishaper`。
+
+从旧版本（数据在 `~/.config/snishaper`）升级时，首次运行会自动完成**一次性迁移**：
+
+- `~/.config/snishaper/config/` 与 `rules/` 若存在，整体复制到二进制旁对应目录（旧数据为权威，覆盖发行包种子文件），成功后删除 XDG 侧对应目录；证书目录 `cert` 不迁移。
+- 迁移幂等：XDG 侧目录删除后不再重复迁移。
+- 二进制目录不可写（如 deb / rpm 安装到 `/usr`，普通用户无写权限）时**跳过迁移，沿用 `~/.config/snishaper`**（与旧行为一致，优雅降级）；解压运行的压缩包 / AppImage 内置降级路径同理自动回退。

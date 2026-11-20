@@ -113,7 +113,7 @@ snishaper.exe --cli tun config    # 其余动词与独立 CLI 完全一致
 | 命令 | 说明 |
 |---|---|
 | `config get [key]` | 读取 settings.json（不带 key 时整体输出） |
-| `config set <key> <value>` | 修改 settings.json |
+| `config set <key> <value>` | 修改 settings.json（保留已有键的 JSON 类型，见下文） |
 | `config export [path]` | 导出规则与设置 |
 | `config import <path>` | 导入规则与设置 |
 | `sites list\|show\|add\|update\|delete` | 站点组规则（add / update 接受 JSON） |
@@ -124,6 +124,26 @@ snishaper.exe --cli tun config    # 其余动词与独立 CLI 完全一致
 | `cf status\|config\|refresh\|fetch\|prune\|health` | Cloudflare IP 池与配置 |
 | `evolution status\|start\|stop\|apply` | 规则进化测试（start 会等到测试结束） |
 | `route get\|set\|status` | 自动路由配置 |
+
+### `config set` 写入行为
+
+- **类型保持**：修改已有键时保持该键现有的 JSON 类型（布尔键接受 `true`/`false`；数字键接受整数或小数；字符串键原样写入）。类型不匹配时命令报错，不写入。
+- **新键推断**：写入配置中不存在的键时，按 布尔 → 整数 → 小数 → 字符串 的顺序推断类型。
+- **值校验**：`listen_port` 取值范围 1–65535；`listen_address` 必须为空字符串或合法 IP 地址（IPv4 / IPv6 均可）。校验失败命令报错，不写入。
+- **未知键警告**：写入配置结构不认识的键时会打印警告，但仍会写入（前向兼容）。
+
+### 监听地址（`listen_address`）
+
+`settings.json` 中的 `listen_address` 控制本地代理的监听地址，默认 `127.0.0.1`：
+
+```bash
+snishaper config set listen_address 192.168.1.10   # 只在指定网卡上监听
+snishaper config set listen_address 0.0.0.0        # 监听所有 IPv4 接口
+snishaper config set listen_address ::             # 监听所有 IPv6 接口
+snishaper config set listen_address ""             # 恢复默认（127.0.0.1）
+```
+
+设为 `0.0.0.0` / `::`（监听所有接口）时，系统代理、TUN 等本机消费方仍指向 `127.0.0.1`，行为不变。修改后 `status` 输出的 `address` 字段与 `HTTP 监听: <地址:端口>` 行会同步显示实际监听地址。
 
 ### 更新
 

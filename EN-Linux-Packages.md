@@ -28,4 +28,14 @@ chmod +x SniShaper-<version>-amd64.AppImage && ./SniShaper-<version>-amd64.AppIm
 
 - Upgrades: the package manager only replaces package-owned files under `/usr`.
 - Uninstall: `apt remove snishaper` / `dnf remove snishaper`; for the AppImage, delete the file.
-- **User data (config/rules/logs/certificates in `~/.config/snishaper`) is never touched by upgrades or uninstalls**; delete it manually when you no longer need it.
+- **User data is never touched by upgrades or uninstalls**; delete it manually when you no longer need it — see the next section for where it lives.
+
+## Data directory and migration
+
+Matching Windows, config and rules use a **portable layout**: `config/settings.json` and `rules/config.json` live next to the binary directory (unpack-and-run, edit-and-apply). Certificates and logs stay in `~/.config/snishaper`.
+
+When upgrading from an older version (data in `~/.config/snishaper`), the first run performs a **one-time migration** automatically:
+
+- If `~/.config/snishaper/config/` and `rules/` exist, they are copied wholesale to the matching directories next to the binary (the old data is authoritative and overwrites the distribution seed files); on success the XDG-side directories are removed. The `cert` directory is not migrated.
+- The migration is idempotent: once the XDG-side directories are gone it never runs again.
+- When the binary directory is not writable (e.g. a deb / rpm install under `/usr` without root write access), the migration is **skipped and `~/.config/snishaper` keeps being used** (same as before, a graceful fallback); unpacked archives / AppImages fall back the same way.

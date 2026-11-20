@@ -113,7 +113,7 @@ The complete catalog (identical to the `snishaper help` output).
 | Command | Description |
 |---|---|
 | `config get [key]` | Read settings.json (whole file without a key) |
-| `config set <key> <value>` | Modify settings.json |
+| `config set <key> <value>` | Modify settings.json (preserves the existing key's JSON type, see below) |
 | `config export [path]` | Export rules and settings |
 | `config import <path>` | Import rules and settings |
 | `sites list\|show\|add\|update\|delete` | Site-group rules (add / update accept JSON) |
@@ -124,6 +124,26 @@ The complete catalog (identical to the `snishaper help` output).
 | `cf status\|config\|refresh\|fetch\|prune\|health` | Cloudflare IP pool and config |
 | `evolution status\|start\|stop\|apply` | Rule evolution testing (start blocks until the test finishes) |
 | `route get\|set\|status` | Auto-routing config |
+
+### `config set` write behavior
+
+- **Type preservation**: changing an existing key keeps its current JSON type (boolean keys accept `true`/`false`; numeric keys accept integers or decimals; string keys are written as-is). A type mismatch is an error; nothing is written.
+- **New keys**: for keys not present in the config, the type is inferred in the order boolean → integer → decimal → string.
+- **Value validation**: `listen_port` must be 1–65535; `listen_address` must be empty or a valid IP address (IPv4 / IPv6). A failed validation is an error; nothing is written.
+- **Unknown keys**: writing a key the config schema does not recognize prints a warning but still writes it (forward compatibility).
+
+### Listen address (`listen_address`)
+
+`listen_address` in settings.json controls the local proxy listen address (default `127.0.0.1`):
+
+```bash
+snishaper config set listen_address 192.168.1.10   # listen on a specific interface only
+snishaper config set listen_address 0.0.0.0        # listen on all IPv4 interfaces
+snishaper config set listen_address ::             # listen on all IPv6 interfaces
+snishaper config set listen_address ""             # reset to default (127.0.0.1)
+```
+
+When set to `0.0.0.0` / `::` (all interfaces), local consumers such as the system proxy and TUN still point at `127.0.0.1`, so nothing else changes. After a change, the `address` field of `status` output and the `HTTP listen: <address:port>` line reflect the actual listen address.
 
 ### Update
 
