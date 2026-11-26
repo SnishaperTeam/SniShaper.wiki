@@ -1,4 +1,4 @@
-# 目录 / Contents / Содержание
+﻿# 目录 / Contents / Содержание
 
 ## 中文文档
 - [ ] [Home](Home)
@@ -16,6 +16,7 @@
 - [ ] [CI 与 PR 自动化](CI-Automation)
 - [ ] [便携式自动更新器](Portable-Updater)
 - [ ] [常见问题与排障](FAQ)
+- [ ] [安全](Security)
 
 ---
 
@@ -35,6 +36,7 @@
 - [ ] [CI & PR Automation](EN-CI-Automation)
 - [ ] [Portable Auto-Updater](EN-Portable-Updater)
 - [ ] [FAQ](EN-FAQ)
+- [ ] [Security](EN-Security)
 
 ---
 
