@@ -47,7 +47,7 @@ Logs go to `updater.log` next to the executable (falling back to `%TEMP%\snishap
 6. `WaitForSingleObject` + `GetExitCodeProcess`, handling Inno exit codes 0–8.
 7. On success verify the registry version and clean up; on failure keep the download and log. The updater never modifies installed files itself, so the old version stays runnable.
 
-When the updater lives inside the install directory it copies itself to `%TEMP%` and resumes as a separate process to avoid file locks. A manifest `updater.name` entry schedules a delayed self-replacement via `MoveFileExW(DELAY_UNTIL_REBOOT)`.
+When the updater lives inside the install directory it copies itself to `%TEMP%` and resumes as a separate process to avoid file locks. A `SniShaperUpdater.exe` staged inside the extracted package schedules a delayed self-replacement via `MoveFileExW(DELAY_UNTIL_REBOOT)` — but only for non-relocated runs: in the relocated flow the install-dir updater is no longer locked and the installer replaces it directly, while the temp clone is itself registered for delayed deletion.
 
 ## In-app update path
 
