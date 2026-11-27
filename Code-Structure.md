@@ -9,7 +9,7 @@
 | 层 | 技术 |
 |---|---|
 | 后端 | Go 1.27+，Wails v3 绑定 |
-| 前端 | React 19 + TypeScript + **HeroUI v3**（`@heroui/react` + `@heroui/styles`，基于 React Aria Components）+ **Tailwind CSS v4** + Vite；`@iconify/react` 图标（Material Symbols / MDI，离线打包） |
+| 前端 | React 19 + TypeScript + **MUI v9**（`@mui/material` + `@emotion/react`）+ Vite；`@iconify/react` 图标（Material Symbols / MDI，离线打包） |
 | 核心 | Mihomo 衍生核心进程（`with_gvisor` 标签构建，TUN 依赖 gVisor） |
 | 核心库 | [snishaper-core](https://github.com/SnishaperTeam/snishaper-core)（代理/规则/DoH/证书/TUN，独立仓库，经 `go.mod` 依赖） |
 | 打包 | Windows MSIX（PFX 签名）、跨平台 CLI 12 目标矩阵、Android 通用 APK（gomobile + Gradle，`-Type android`） |
@@ -57,10 +57,11 @@ SniShaper/
 │                        #   Settings、About、Welcome
 │   ├── components/      #   共享层：Modal、ToastProvider、Sidebar、WindowControls、
 │                        #   Tutorial、RuleForm、ECHProfileForm、NAT64ProfileForm
-│   ├── theme/           #   仅外观模式（light / dark / system → <html class="dark">）
+│   ├── theme/           #   6 套命名主题（default/sniShaper/forest/sunset/ocean/graphite），
+│                        #   各含 light/dark colorScheme；主题 ID 存 settings.json（GetTheme/SetTheme）
 │   ├── i18n/            #   zh / en / ru 三语文案与 useTranslation
 │   ├── lib/             #   icons.tsx（iconify 图标集）、toast.ts、utils.ts
-│   └── index.css        #   全局样式，只有 Tailwind + HeroUI 两条 @import
+│   └── index.css        #   全局基础样式（字体、滚动条、过渡）
 ├── common/              # 跨平台工具（打开文件/URL、路径、崩溃日志）
 ├── rules/config.json    # 站点组规则（有效状态，~3800 行）：MITM/ECH/SNI 伪装配置；可直接手编，更新时自动保留本地修改
 ├── rules/config.upstream.json # 上游备份（运行时生成，gitignored）：规则更新整体替换；「恢复默认」从这里取回
@@ -93,15 +94,13 @@ App API (app/app_api.go)
 
 ## 前端样式约定
 
-前端已统一到 **HeroUI v3（React Aria Components）+ Tailwind CSS v4**，MUI 与 emotion 已完全移除。
+前端基于 **MUI v9（`@mui/material`）+ `@emotion/react`**，组件一律从 `@mui/material` 导入，样式通过 `sx` 属性内联表达。
 
-- 组件一律从 `@heroui/react` 导入；复合组件用点号子组件（`Card.Header`、`Modal.Dialog`、`Select.Trigger`、`Table.Row`），不用 v2 的扁平子组件，也不引 `@nextui-org/*`。
-- 视觉只由 HeroUI 默认变体、尺寸与默认主题决定：禁止 `sx`、`styled()`、`makeStyles`、`createTheme` 的视觉定制，禁止覆盖 `.heroui-*` BEM 类或 `--heroui-*` / OKLCH 变量。
-- HeroUI 不提供布局组件，布局用 Tailwind 工具类（`flex` / `grid` / `gap-*` / `p-*`），且不得侵入 HeroUI 组件内部去改其呈现。
-- v3 无需 `<Provider>` 包裹；暗色走官方机制，即 `<html class="dark">`，由 `src/theme/index.ts` 的 `applyThemeMode()` 应用。应用只提供 亮 / 暗 / 跟随系统 三种外观模式（`localStorage.appearance-mode` + 后端 `SetAppearanceMode`），不再提供多套配色主题。
-- 交互事件用 React Aria 语义：按钮 `onPress`，开关 `isSelected` + `onChange`，选择器 `selectedKey` + `onSelectionChange`，禁用用 `isDisabled`，加载态用 `isPending`。
-- 全局样式只有 `src/index.css` 两行 `@import`（先 `tailwindcss` 后 `@heroui/styles`），不在此之上追加视觉补丁。
-- 校验顺序：`cd frontend && ./node_modules/.bin/tsc --noEmit` → `bun run build`。
+- 主题：`src/theme/index.ts` 用 `createTheme` 定义 6 套命名主题（default、sniShaper、forest、sunset、ocean、graphite），每套含 light/dark 两个 colorScheme；主题 ID 由后端 `GetTheme`/`SetTheme` 持久化到 settings.json，`localStorage['theme-id']` 作启动期缓存防闪烁。
+- 外观模式（浅色/深色/跟随系统）：MUI `useColorScheme`，由后端 `GetAppearanceMode`/`SetAppearanceMode` 持久化，`ThemeProvider` 的 `defaultMode="system"`。
+- 图标：`@iconify/react` + `@iconify-icons/material-symbols` / `@iconify-icons/mdi`，统一收敛在 `src/lib/icons.tsx`。
+- 主题切换入口在「系统设置」页；每套主题的浅色/深色在 `theme/index.ts` 的 `colorSchemes` 中成对维护。
+- 校验顺序：`cd frontend && ./node_modules/.bin/tsc --noEmit`（权威；`vite build` 不做严格类型检查）→ 前端构建。
 
 ## 构建与测试
 
@@ -110,6 +109,7 @@ App API (app/app_api.go)
 - Android APK（Snishaper-Android）：`.\build_windows.ps1 -Type android`——gomobile AAR → 共享前端（android 模式）→ 签名 Release APK，产物 `build\bin\android\apk\universal\release\Snishaper-Android-<version>.apk`（Linux/CI 用 `./build.sh --type android`，布局相同）
 - Go 编译检查：`go build -tags with_gvisor ./...`
 - 前端类型检查（权威）：`cd frontend && ./node_modules/.bin/tsc --noEmit`
+- 纯浏览器预览前端：`cd frontend && $env:SNISHAPER_MOCK='1'; npm run dev`——Vite 中间件 `mock/wails-mock.ts` 会接管 `/wails/runtime` 返回 mock 数据，无需 Wails 壳与 Go 后端（仅开发模式生效）
 - headless CLI：见 [CLI 命令参考](CLI-Reference) 的自建章节
 
 ## 贡献须知

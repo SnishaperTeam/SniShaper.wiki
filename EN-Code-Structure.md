@@ -9,7 +9,7 @@ Repository layout for contributors and downstream developers. For conventions (n
 | Layer | Technology |
 |---|---|
 | Backend | Go 1.27+, Wails v3 bindings |
-| Frontend | React 19 + TypeScript + **HeroUI v3** (`@heroui/react` + `@heroui/styles`, built on React Aria Components) + **Tailwind CSS v4** + Vite; `@iconify/react` icons (Material Symbols / MDI, bundled offline) |
+| Frontend | React 19 + TypeScript + **MUI v9** (`@mui/material` + `@emotion/react`) + Vite; `@iconify/react` icons (Material Symbols / MDI, bundled offline) |
 | Core | Mihomo-derived core process (built with the `with_gvisor` tag; TUN depends on gVisor) |
 | Core library | [snishaper-core](https://github.com/SnishaperTeam/snishaper-core) (proxy/rules/DoH/certs/TUN, separate repo, consumed via `go.mod`) |
 | Packaging | Windows MSIX (PFX-signed), 12-target cross-platform CLI matrix, Android universal APK (gomobile + Gradle, `-Type android`) |
@@ -57,10 +57,11 @@ SniShaper/
 │                        #   Settings, About, Welcome
 │   ├── components/      #   Shared layer: Modal, ToastProvider, Sidebar, WindowControls,
 │                        #   Tutorial, RuleForm, ECHProfileForm, NAT64ProfileForm
-│   ├── theme/           #   Appearance mode only (light / dark / system -> <html class="dark">)
+│   ├── theme/           #   6 named themes (default/sniShaper/forest/sunset/ocean/graphite),
+│                        #   each with light/dark colorSchemes; theme ID persisted in settings.json (GetTheme/SetTheme)
 │   ├── i18n/            #   zh / en / ru copy and useTranslation
 │   ├── lib/             #   icons.tsx (iconify icon set), toast.ts, utils.ts
-│   └── index.css        #   Global styles: just the Tailwind + HeroUI @imports
+│   └── index.css        #   Global base styles (fonts, scrollbars, transitions)
 ├── common/              # Cross-platform helpers (open file/URL, paths, crash logs)
 ├── rules/config.json    # Site-group rules (effective state, ~3800 lines): MITM/ECH/SNI-fake configs; hand-editable, local edits survive updates
 ├── rules/config.upstream.json # Upstream backup (created at runtime, gitignored): replaced wholesale by rule updates; "Revert to default" restores from here
@@ -93,15 +94,13 @@ App API (app/app_api.go)
 
 ## Frontend Styling Conventions
 
-The frontend is unified on **HeroUI v3 (React Aria Components) + Tailwind CSS v4**; MUI and emotion have been removed entirely.
+The frontend is built on **MUI v9 (`@mui/material`) + `@emotion/react`**; components are imported from `@mui/material` and styled via the `sx` prop.
 
-- Import every component from `@heroui/react` and use the dot-notation subcomponents (`Card.Header`, `Modal.Dialog`, `Select.Trigger`, `Table.Row`). Do not use the v2 flat subcomponents or import from `@nextui-org/*`.
-- Appearance is decided solely by HeroUI's default variants, sizes and default theme: no `sx`, `styled()`, `makeStyles` or `createTheme` visual customization, and no overrides of `.heroui-*` BEM classes or `--heroui-*` / OKLCH variables.
-- HeroUI ships no layout components; lay out with Tailwind utilities (`flex` / `grid` / `gap-*` / `p-*`) and never reach inside a HeroUI component to change how it renders.
-- v3 needs no `<Provider>` wrapper. Dark mode uses the official mechanism, i.e. `<html class="dark">`, applied by `applyThemeMode()` in `src/theme/index.ts`. The app offers only Light / Dark / Follow system (`localStorage.appearance-mode` plus the backend `SetAppearanceMode`) and no longer ships multiple color themes.
-- Interactive props follow React Aria semantics: `onPress` on buttons, `isSelected` + `onChange` on switches, `selectedKey` + `onSelectionChange` on pickers, `isDisabled` for disabled state and `isPending` for loading state.
-- Global styles are just the two `@import`s in `src/index.css` (`tailwindcss` first, then `@heroui/styles`), with no visual patches layered on top.
-- Validation order: `cd frontend && ./node_modules/.bin/tsc --noEmit` then `bun run build`.
+- Themes: `src/theme/index.ts` defines 6 named themes via `createTheme` (default, sniShaper, forest, sunset, ocean, graphite), each with paired light/dark colorSchemes. The theme ID is persisted to settings.json by the backend `GetTheme`/`SetTheme` pair; `localStorage['theme-id']` acts as the boot-time cache to avoid flashing.
+- Appearance mode (light/dark/follow system): MUI's `useColorScheme`, persisted by the backend `GetAppearanceMode`/`SetAppearanceMode`; the `ThemeProvider` uses `defaultMode="system"`.
+- Icons: `@iconify/react` + `@iconify-icons/material-symbols` / `@iconify-icons/mdi`, centralized in `src/lib/icons.tsx`.
+- The theme picker lives in the Settings page; every theme's light and dark palettes are maintained in pairs under `colorSchemes` in `theme/index.ts`.
+- Validation order: `cd frontend && ./node_modules/.bin/tsc --noEmit` (authoritative; `vite build` does NOT run strict type checks) → frontend build.
 
 ## Build and Test
 
@@ -110,6 +109,7 @@ The frontend is unified on **HeroUI v3 (React Aria Components) + Tailwind CSS v4
 - Android APK (Snishaper-Android): `.\build_windows.ps1 -Type android` — gomobile AAR → shared frontend (android mode) → signed release APK; output at `build\bin\android\apk\universal\release\Snishaper-Android-<version>.apk` (on Linux/CI use `./build.sh --type android`, same layout)
 - Go build check: `go build -tags with_gvisor ./...`
 - Frontend type check (authoritative): `cd frontend && ./node_modules/.bin/tsc --noEmit`
+- Browser-only frontend preview: `cd frontend && SNISHAPER_MOCK=1 npm run dev` — the Vite middleware `mock/wails-mock.ts` intercepts `/wails/runtime` and returns mock data, no Wails shell or Go backend needed (dev mode only)
 - Headless CLI: see the build section of the [CLI Reference](EN-CLI-Reference)
 
 ## Contributing Notes
