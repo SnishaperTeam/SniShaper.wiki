@@ -12,7 +12,7 @@
 | 前端 | React 19 + TypeScript + **HeroUI v3**（`@heroui/react` + `@heroui/styles`，基于 React Aria Components）+ **Tailwind CSS v4** + Vite；`@iconify/react` 图标（Material Symbols / MDI，离线打包） |
 | 核心 | Mihomo 衍生核心进程（`with_gvisor` 标签构建，TUN 依赖 gVisor） |
 | 核心库 | [snishaper-core](https://github.com/SnishaperTeam/snishaper-core)（代理/规则/DoH/证书/TUN，独立仓库，经 `go.mod` 依赖） |
-| 打包 | Windows MSIX（PFX 签名）、跨平台 CLI 12 目标矩阵 |
+| 打包 | Windows MSIX（PFX 签名）、跨平台 CLI 12 目标矩阵、Android 通用 APK（gomobile + Gradle，`-Type android`） |
 
 ## 目录结构
 
@@ -45,6 +45,12 @@ SniShaper/
 ├── updater/             # 便携更新器（Windows，产物 SniShaperUpdater.exe）
 │   ├── main.go          #   CLI：-config <json> -package <本地包> -sha256 <哈希>
 │   └── …                #   只做 sha256 校验、解压、Authenticode 验证、安装；零网络请求
+├── gomobile/            # Android 共享核心绑定（独立 Go module，gomobile bind 出 AAR）
+│   └── mobile/          #   绑定层：App 入口 + 订阅/证书/IP 池/IPv6/诊断/配置等 API
+├── android/             # Snishaper-Droid Android 应用（Kotlin + Gradle，通用 ABI）
+│   ├── app/             #   WebView 壳（AssetServer + WailsJavascriptInterface 桥接共享前端）、
+│   │                    #   VpnService TUN、SnishaperEngine（AAR 引擎）；assets/ 内置默认配置与前端
+│   └── scripts/         #   build-aar / build-frontend / build-apk 构建脚本（pwsh）
 ├── frontend/src/        # React SPA，12 个页面
 │                        #   Dashboard、Proxies、Rules、Routing、DNS、
 │                        #   Evolution、Logs、Connections、Profiles、
@@ -101,6 +107,7 @@ App API (app/app_api.go)
 
 - 全量构建：`.\build_windows.ps1 -Build all -Silent`（加 `-BuildMsix` 出 MSIX 安装包）
 - 仅后端 / 前端：`-Build backend` / `-Build frontend`
+- Android APK（Snishaper-Droid）：`.\build_windows.ps1 -Type android`——gomobile AAR → 共享前端（android 模式）→ 签名 Release APK，产物 `android\build\dist\snishaper-droid-<version>.apk`
 - Go 编译检查：`go build -tags with_gvisor ./...`
 - 前端类型检查（权威）：`cd frontend && ./node_modules/.bin/tsc --noEmit`
 - headless CLI：见 [CLI 命令参考](CLI-Reference) 的自建章节

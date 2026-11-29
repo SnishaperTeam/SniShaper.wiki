@@ -12,7 +12,7 @@ Repository layout for contributors and downstream developers. For conventions (n
 | Frontend | React 19 + TypeScript + **HeroUI v3** (`@heroui/react` + `@heroui/styles`, built on React Aria Components) + **Tailwind CSS v4** + Vite; `@iconify/react` icons (Material Symbols / MDI, bundled offline) |
 | Core | Mihomo-derived core process (built with the `with_gvisor` tag; TUN depends on gVisor) |
 | Core library | [snishaper-core](https://github.com/SnishaperTeam/snishaper-core) (proxy/rules/DoH/certs/TUN, separate repo, consumed via `go.mod`) |
-| Packaging | Windows MSIX (PFX-signed), 12-target cross-platform CLI matrix |
+| Packaging | Windows MSIX (PFX-signed), 12-target cross-platform CLI matrix, Android universal APK (gomobile + Gradle, `-Type android`) |
 
 ## Directory Layout
 
@@ -45,6 +45,12 @@ SniShaper/
 ├── updater/             # Portable updater (Windows, builds SniShaperUpdater.exe)
 │   ├── main.go          #   CLI: -config <json> -package <local package> -sha256 <hash>
 │   └── …                #   sha256 verify, extract, Authenticode check, install; zero network requests
+├── gomobile/            # Android shared-core bindings (standalone Go module, gomobile bind produces the AAR)
+│   └── mobile/          #   Binding layer: App entry + subscription/certs/IP pool/IPv6/diagnostics/config APIs
+├── android/             # Snishaper-Droid Android app (Kotlin + Gradle, universal ABI)
+│   ├── app/             #   WebView shell (AssetServer + WailsJavascriptInterface bridging the shared frontend),
+│   │                    #   VpnService TUN, SnishaperEngine (AAR engine); assets/ carry default configs and the frontend
+│   └── scripts/         #   build-aar / build-frontend / build-apk build scripts (pwsh)
 ├── frontend/src/        # React SPA, 12 pages
 │                        #   Dashboard, Proxies, Rules, Routing, DNS,
 │                        #   Evolution, Logs, Connections, Profiles,
@@ -101,6 +107,7 @@ The frontend is unified on **HeroUI v3 (React Aria Components) + Tailwind CSS v4
 
 - Full build: `.\build_windows.ps1 -Build all -Silent` (add `-BuildMsix` for an MSIX package)
 - Backend / frontend only: `-Build backend` / `-Build frontend`
+- Android APK (Snishaper-Droid): `.\build_windows.ps1 -Type android` — gomobile AAR → shared frontend (android mode) → signed release APK; output at `android\build\dist\snishaper-droid-<version>.apk`
 - Go build check: `go build -tags with_gvisor ./...`
 - Frontend type check (authoritative): `cd frontend && ./node_modules/.bin/tsc --noEmit`
 - Headless CLI: see the build section of the [CLI Reference](EN-CLI-Reference)

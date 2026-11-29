@@ -29,6 +29,7 @@ SniShaper 使用**单一 build 工作流**（microsoft/winget-pkgs 风格）驱�
 - **门禁（gate）**：PR 作者在豁免名单中或带 `cla-signed` 标签才放行；否则整个矩阵跳过（中性灰，不是红叉）。
 - **并发**：每个 PR 一个并发组（`build-<PR号>`），新推送取消旧的过期矩阵。
 - **tests 任务**：已重新引入为 `test & vet` 任务（windows-latest，与构建矩阵并行）：`go vet -tags with_gvisor ./...` + `go test -tags with_gvisor ./...` + 前端 `npm ci` 后 `tsc --noEmit`，并纳入 `ci` 汇总任务的 needs；失败即红 `ci` 检查。`-race` 基准仍由开发者本地跑（`docs/regression-tests.md`、`docs/benchmarks.md`）。
+- **android 任务**：Snishaper-Droid 冒烟构建（ubuntu-latest）——解析 runner 预装的最高版本 NDK，gomobile bind 出 AAR，共享前端以 android 模式打包，Gradle 出调试签名 APK；纳入 `ci` 汇总任务的 needs。发版流水线另有 `build-android` 任务：注入发版版本号（`versionName`）后出正式签名 APK（签名密钥用 `ANDROID_KEYSTORE_BASE64` 等 secrets，缺省回退每次运行生成的临时 keystore），产物 `snishaper-droid-*.apk` 随发布资产上传。
 - **性能基准**：CI 不跑基准（共享 runner 噪声大），由开发者本机用 benchstat 对比验证性能改动，方法见仓库 `docs/benchmarks.md`。
 - **ci 任务**：稳定的单点汇总检查名，供分支保护引用。
 - **bot-report 任务**：构建结束后由 syntax-review-bot 发评论、写标签。
