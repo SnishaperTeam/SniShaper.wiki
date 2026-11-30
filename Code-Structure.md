@@ -107,7 +107,7 @@ App API (app/app_api.go)
 
 - 全量构建：`.\build_windows.ps1 -Build all -Silent`（加 `-BuildMsix` 出 MSIX 安装包）
 - 仅后端 / 前端：`-Build backend` / `-Build frontend`
-- Android APK（Snishaper-Droid）：`.\build_windows.ps1 -Type android`——gomobile AAR → 共享前端（android 模式）→ 签名 Release APK，产物 `android\build\dist\snishaper-droid-<version>.apk`
+- Android APK（Snishaper-Android）：`.\build_windows.ps1 -Type android`——gomobile AAR → 共享前端（android 模式）→ 签名 Release APK，产物 `build\bin\android\apk\universal\release\Snishaper-Android-<version>.apk`（Linux/CI 用 `./build.sh --type android`，布局相同）
 - Go 编译检查：`go build -tags with_gvisor ./...`
 - 前端类型检查（权威）：`cd frontend && ./node_modules/.bin/tsc --noEmit`
 - headless CLI：见 [CLI 命令参考](CLI-Reference) 的自建章节

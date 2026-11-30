@@ -107,7 +107,7 @@ The frontend is unified on **HeroUI v3 (React Aria Components) + Tailwind CSS v4
 
 - Full build: `.\build_windows.ps1 -Build all -Silent` (add `-BuildMsix` for an MSIX package)
 - Backend / frontend only: `-Build backend` / `-Build frontend`
-- Android APK (Snishaper-Droid): `.\build_windows.ps1 -Type android` — gomobile AAR → shared frontend (android mode) → signed release APK; output at `android\build\dist\snishaper-droid-<version>.apk`
+- Android APK (Snishaper-Android): `.\build_windows.ps1 -Type android` — gomobile AAR → shared frontend (android mode) → signed release APK; output at `build\bin\android\apk\universal\release\Snishaper-Android-<version>.apk` (on Linux/CI use `./build.sh --type android`, same layout)
 - Go build check: `go build -tags with_gvisor ./...`
 - Frontend type check (authoritative): `cd frontend && ./node_modules/.bin/tsc --noEmit`
 - Headless CLI: see the build section of the [CLI Reference](EN-CLI-Reference)
