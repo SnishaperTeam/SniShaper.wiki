@@ -13,6 +13,7 @@ SniShaper 使用**单一 build 工作流**（microsoft/winget-pkgs 风格）驱�
 | `.github/scripts/bots/ci-diagnose.sh` | CI 失败诊断：下载失败任务日志，生成五要素诊断 |
 | `.github/scripts/bots/labels.sh` | 标签工具 |
 | `.github/workflows/sync-forks.yml` | 每周巡检所有 fork，落后则创建上游同步 PR，已有关联 PR 跳过 |
+| `.github/workflows/codeql.yml` | CodeQL 代码扫描（高级设置）：三语言 matrix；java-kotlin 手动构建 gomobile AAR + Gradle 编译后分析 |
 
 已删除：`pr-ci.yml`、`ci-status.yml`（旧的 workflow_run 链设计，已被合并进 `build.yml`）。
 
@@ -67,6 +68,16 @@ CI 失败时，syntax-review-bot 对该轮**新发一条**诊断评论（`<!-- s
 - compare 返回 `No common ancestor`（fork 历史被重写）或仓库已不可访问时直接跳过；大响应读取失败时回退到分支 SHA 比较，仍能判定是否落后。
 - 单个 fork 的 API 失败记为 warning，不中断整轮；结尾输出 checked / created / skipped 汇总。
 - `SnishaperTeam/SniShaper-Fast` 不是 GitHub fork（无 fork 关系），跨仓库 PR 不适用，不在巡检范围内。
+
+## CodeQL 代码扫描（codeql.yml）
+
+高级设置（advanced setup）工作流，matrix 覆盖三种语言，替代默认设置（default setup 与 `.github/workflows/` 里的 CodeQL 工作流互斥——默认设置开启时本工作流被忽略，必须保持关闭）：
+
+- `java-kotlin`（`build-mode: manual`）：Kotlin 代码 `import com.snishaper.core.mobile.*`，这些类只存在于 gomobile 现场生成的 AAR 中，默认设置的 `build-mode: none` 提取不到任何代码（即当初 "No Java/Kotlin code found" 报错的根源）。流水线：JDK 27（匹配 `android/gradle/gradle-daemon-jvm.properties` 的 toolchainVersion）→ 解析 runner 上最新 NDK → 按钉死版本安装 gomobile/gobind → 单 arm64 ABI `gomobile bind` 生成 AAR → CodeQL 跟踪 `:app:compileDebugKotlin` 完成提取。
+- `go`（manual）：CodeQL 跟踪 `go build -tags with_gvisor ./...`。
+- `javascript-typescript`（none）：免构建直接提取。
+
+触发：push / pull_request 到 main、每周一 03:41 UTC 定时扫描、手动 `workflow_dispatch`。所有 action 按 SHA 固定（带 `# vX.Y.Z` 注释），Dependabot 的 `github-actions` 生态每日检查并自动升级。
 
 ## 已知 GitHub 行为（避坑）
 

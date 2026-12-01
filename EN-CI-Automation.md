@@ -13,6 +13,7 @@ SniShaper uses a **single build workflow** (microsoft/winget-pkgs style) to driv
 | `.github/scripts/bots/ci-diagnose.sh` | CI failure diagnosis: downloads failed job logs and produces the five-element diagnosis |
 | `.github/scripts/bots/labels.sh` | Label utilities |
 | `.github/workflows/sync-forks.yml` | Weekly fork audit: opens upstream sync PRs for stale forks, skips forks with an existing linked PR |
+| `.github/workflows/codeql.yml` | CodeQL code scanning (advanced setup): three-language matrix; java-kotlin is analyzed after a manual gomobile AAR + Gradle build |
 
 Removed: `pr-ci.yml`, `ci-status.yml` (the old workflow_run chain, collapsed into `build.yml`).
 
@@ -67,6 +68,16 @@ Runs every Monday at 04:19 UTC and can also be triggered manually with `workflow
 - Forks whose history was rewritten (`No common ancestor` from compare) and repositories that are no longer reachable are skipped. If a large compare response cannot be read, the job falls back to comparing branch SHAs, which still detects stale forks.
 - A single fork's API failure is a warning, not a job failure; the run ends with checked / created / skipped counts.
 - `SnishaperTeam/SniShaper-Fast` is not a GitHub fork (no fork relationship), so cross-repository PRs do not apply and it is out of scope.
+
+## CodeQL code scanning (codeql.yml)
+
+An advanced-setup workflow with a three-language matrix, replacing default setup (default setup and a CodeQL workflow in `.github/workflows/` are mutually exclusive — while default setup is enabled the workflow is ignored, so default setup must stay disabled):
+
+- `java-kotlin` (`build-mode: manual`): the Kotlin sources `import com.snishaper.core.mobile.*`, classes that only exist in the gomobile-generated AAR, so the default setup's `build-mode: none` extracted nothing (the root cause of the original "No Java/Kotlin code found" errors). Pipeline: JDK 27 (matching toolchainVersion in `android/gradle/gradle-daemon-jvm.properties`) → resolve the newest runner NDK → install the pinned gomobile/gobind → single-arm64-ABI `gomobile bind` for the AAR → CodeQL traces `:app:compileDebugKotlin` for extraction.
+- `go` (manual): CodeQL traces `go build -tags with_gvisor ./...`.
+- `javascript-typescript` (none): extracted without a build.
+
+Triggers: push / pull_request against main, a weekly scheduled scan Mondays 03:41 UTC, and manual `workflow_dispatch`. All actions are SHA-pinned (with `# vX.Y.Z` comments); Dependabot's `github-actions` ecosystem checks daily and upgrades them automatically.
 
 ## Known GitHub behaviors (pitfalls)
 
