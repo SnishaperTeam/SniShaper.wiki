@@ -34,6 +34,7 @@ SniShaper 使用**单一 build 工作流**（microsoft/winget-pkgs 风格）驱�
 - **性能基准**：CI 不跑基准（共享 runner 噪声大），由开发者本机用 benchstat 对比验证性能改动，方法见仓库 `docs/benchmarks.md`。
 - **ci 任务**：稳定的单点汇总检查名，供分支保护引用。
 - **bot-report 任务**：构建结束后由 syntax-review-bot 发评论、写标签。
+- **构建产物上传**：matrix-build / darwin / android 任务把产物上传为 workflow artifacts（`build-<platform>-<arch>`、`build-darwin-<arch>`、`build-android-debug-apk`），供人工下载排查。
 
 ## CLA 流程（cla.yml + policy-bot）
 
@@ -77,7 +78,7 @@ CI 失败时，syntax-review-bot 对该轮**新发一条**诊断评论（`<!-- s
 - `go`（manual）：CodeQL 跟踪 `go build -tags with_gvisor ./...`。
 - `javascript-typescript`（none）：免构建直接提取。
 
-触发：push / pull_request 到 main、每周一 03:41 UTC 定时扫描、手动 `workflow_dispatch`。所有 action 按 SHA 固定（带 `# vX.Y.Z` 注释），Dependabot 的 `github-actions` 生态每日检查并自动升级。
+触发：push / pull_request 到 main、每周一 03:41 UTC 定时扫描、手动 `workflow_dispatch`。所有 action 按 SHA 固定（带 `# vX.Y.Z` 注释），Dependabot 的 `github-actions` 生态每日检查并自动升级。缓存：Go module 缓存由 setup-go 处理，go-build 编译缓存（按语言分键）与 Gradle 依赖缓存（`cache: gradle`）走 Actions cache；CodeQL 工具缓存由 action 自管。
 
 ## 已知 GitHub 行为（避坑）
 
