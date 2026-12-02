@@ -78,7 +78,7 @@ An advanced-setup workflow with a three-language matrix, replacing default setup
 - `go` (manual): CodeQL traces `go build -tags with_gvisor ./...`.
 - `javascript-typescript` (none): extracted without a build.
 
-Triggers: push / pull_request against main, a weekly scheduled scan Mondays 03:41 UTC, and manual `workflow_dispatch`. All actions are SHA-pinned (with `# vX.Y.Z` comments); Dependabot's `github-actions` ecosystem checks daily and upgrades them automatically. Caching: Go module caching is handled by setup-go, the go-build compiler cache (keyed per language) and the Gradle dependency cache (`cache: gradle`) go through the Actions cache; the CodeQL tools cache is managed by the action itself.
+Triggers: push / pull_request against main, a weekly scheduled scan Mondays 03:41 UTC, and manual `workflow_dispatch`. All actions are SHA-pinned (with `# vX.Y.Z` comments); Dependabot's `github-actions` ecosystem checks daily and upgrades them automatically. Caching: Go module caching is handled by setup-go, the go-build compiler cache (keyed per language) and the Gradle dependency cache (`cache: gradle`) go through the Actions cache; the CodeQL tools cache is managed by the action itself. The traced Gradle build must run with `--no-build-cache`: `cache: gradle` also caches the Gradle build cache, and a FROM-CACHE `compileDebugKotlin` emits no compilation events, leaving CodeQL with an empty extraction.
 
 ## Known GitHub behaviors (pitfalls)
 

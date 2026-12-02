@@ -78,7 +78,7 @@ CI 失败时，syntax-review-bot 对该轮**新发一条**诊断评论（`<!-- s
 - `go`（manual）：CodeQL 跟踪 `go build -tags with_gvisor ./...`。
 - `javascript-typescript`（none）：免构建直接提取。
 
-触发：push / pull_request 到 main、每周一 03:41 UTC 定时扫描、手动 `workflow_dispatch`。所有 action 按 SHA 固定（带 `# vX.Y.Z` 注释），Dependabot 的 `github-actions` 生态每日检查并自动升级。缓存：Go module 缓存由 setup-go 处理，go-build 编译缓存（按语言分键）与 Gradle 依赖缓存（`cache: gradle`）走 Actions cache；CodeQL 工具缓存由 action 自管。
+触发：push / pull_request 到 main、每周一 03:41 UTC 定时扫描、手动 `workflow_dispatch`。所有 action 按 SHA 固定（带 `# vX.Y.Z` 注释），Dependabot 的 `github-actions` 生态每日检查并自动升级。缓存：Go module 缓存由 setup-go 处理，go-build 编译缓存（按语言分键）与 Gradle 依赖缓存（`cache: gradle`）走 Actions cache；CodeQL 工具缓存由 action 自管。traced 的 Gradle 构建必须带 `--no-build-cache`：`cache: gradle` 连 build cache 一起缓存，FROM-CACHE 的 `compileDebugKotlin` 不产生编译事件，CodeQL 会空提取报错。
 
 ## 已知 GitHub 行为（避坑）
 
