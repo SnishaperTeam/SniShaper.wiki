@@ -57,7 +57,7 @@ The installer, the portable zip and the MSIX package all ship `SniShaperUpdater.
 
 ## Release announcement
 
-After the release is published, the `publish` job signs in to the announcement backend and posts a notice: `POST https://jetcpp.ccwu.cc/api/admin/session` for a token, then `POST https://jetcpp.ccwu.cc/api/notices`. The notice carries Chinese, English and Russian titles and bodies, an `important`/`info` level, the publication time and an external link to the concrete release page. The notice id is `release-<tag>`, so a repeated release replaces the previous notice instead of piling up. The credentials live in repository secrets (`ANNOUNCEMENT_ADMIN_EMAIL`, `ANNOUNCEMENT_ADMIN_PASSWORD`); when they are missing the step is skipped and the release is unaffected.
+After the release is published, the `publish` job posts a notice directly: `POST https://jetcpp.ccwu.cc/api/notices?product=snishaper` authenticated with the static-token header `X-Admin-Token` (it no longer signs in via `/api/admin/session` — that endpoint serves a Cloudflare managed challenge to datacenter IPs, while `/api/notices` itself is reachable). The notice carries Chinese, English and Russian titles and bodies, an `important`/`info` level, the publication time and an external link to the concrete release page. The notice id is `release-<tag>`, so a repeated release replaces the previous notice instead of piling up. The token lives in the repository secret `NOTICE_ADMIN_TOKEN` (it must match the Cloudflare Pages environment variable `NOTICE_ADMIN_TOKEN`); when it is missing the step is skipped and the release is unaffected.
 
 The CI also needs the `UPDATER_ED25519_SEED` secret (32-byte base64 manifest signing seed).
 

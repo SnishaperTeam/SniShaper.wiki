@@ -55,7 +55,7 @@ updater.json
 
 ## 发版公告
 
-`publish` 任务在 release 发布后自动登录公告后台并发一条公告：先 `POST https://jetcpp.ccwu.cc/api/admin/session` 取 token，再 `POST https://jetcpp.ccwu.cc/api/notices`。公告包含中/英/俄三语标题与正文、`important`/`info` 级别、发布时间，以及指向具体 release 页面的外链；公告 id 取 `release-<tag>`，重复发版会替换同一条而不是堆积。凭据放在仓库 secret（`ANNOUNCEMENT_ADMIN_EMAIL`、`ANNOUNCEMENT_ADMIN_PASSWORD`），缺失时跳过该步骤，不影响发版。
+`publish` 任务在 release 发布后自动发一条公告：直接 `POST https://jetcpp.ccwu.cc/api/notices?product=snishaper`，认证用静态令牌请求头 `X-Admin-Token`（不走 `/api/admin/session` 登录——该端点对数据中心 IP 返回 Cloudflare managed challenge，而 `/api/notices` 可直达）。公告包含中/英/俄三语标题与正文、`important`/`info` 级别、发布时间，以及指向具体 release 页面的外链；公告 id 取 `release-<tag>`，重复发版会替换同一条而不是堆积。令牌放在仓库 secret `NOTICE_ADMIN_TOKEN`（需与 Cloudflare Pages 环境变量 `NOTICE_ADMIN_TOKEN` 一致），缺失时跳过该步骤，不影响发版。
 
 CI 需要的 secret 还有 `UPDATER_ED25519_SEED`（清单签名种子，32 字节 base64）。
 
