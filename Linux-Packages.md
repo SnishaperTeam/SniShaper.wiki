@@ -39,3 +39,19 @@ chmod +x SniShaper-<版本>-amd64.AppImage && ./SniShaper-<版本>-amd64.AppImag
 - `~/.config/snishaper/config/` 与 `rules/` 若存在，整体复制到二进制旁对应目录（旧数据为权威，覆盖发行包种子文件），成功后删除 XDG 侧对应目录；证书目录 `cert` 不迁移。
 - 迁移幂等：XDG 侧目录删除后不再重复迁移。
 - 二进制目录不可写（如 deb / rpm 安装到 `/usr`，普通用户无写权限）时**跳过迁移，沿用 `~/.config/snishaper`**（与旧行为一致，优雅降级）；解压运行的压缩包 / AppImage 内置降级路径同理自动回退。
+
+## 软路由分发（Soft-Router Bundle）
+
+面向软路由设备（OpenWrt / Debian 系小主机），发布流水线额外产出 `snishaper-softrouter-<arch>.tar.gz`（`amd64` / `arm64` / `armv7`）：静态无 CGO 的 headless CLI，附带 `config/`、`rules/` 种子文件与 `snishaper.init`（OpenWrt procd）和 `snishaper.service`（systemd）两份服务脚本，模板位于仓库 `packaging/softrouter/`。
+
+```bash
+tar -xzf snishaper-softrouter-amd64.tar.gz -C /opt/snishaper
+# OpenWrt（procd）
+cp /opt/snishaper/snishaper.init /etc/init.d/snishaper && chmod +x /etc/init.d/snishaper
+/etc/init.d/snishaper enable && /etc/init.d/snishaper start
+# Debian 系（systemd）
+cp /opt/snishaper/snishaper.service /etc/systemd/system/snishaper.service
+systemctl daemon-reload && systemctl enable --now snishaper
+```
+
+服务脚本以前台模式运行 `snishaper --serve`，`config/` 与 `rules/` 按便携式布局从二进制旁读取；TUN 模式需要 root。

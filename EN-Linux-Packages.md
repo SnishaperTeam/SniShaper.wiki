@@ -39,3 +39,19 @@ When upgrading from an older version (data in `~/.config/snishaper`), the first 
 - If `~/.config/snishaper/config/` and `rules/` exist, they are copied wholesale to the matching directories next to the binary (the old data is authoritative and overwrites the distribution seed files); on success the XDG-side directories are removed. The `cert` directory is not migrated.
 - The migration is idempotent: once the XDG-side directories are gone it never runs again.
 - When the binary directory is not writable (e.g. a deb / rpm install under `/usr` without root write access), the migration is **skipped and `~/.config/snishaper` keeps being used** (same as before, a graceful fallback); unpacked archives / AppImages fall back the same way.
+
+## Soft-Router Bundle
+
+For soft-router appliances (OpenWrt / Debian-style mini PCs), the release pipeline additionally ships `snishaper-softrouter-<arch>.tar.gz` (`amd64` / `arm64` / `armv7`): a static CGO-free headless CLI bundled with `config/` and `rules/` seed files plus two service scripts — `snishaper.init` (OpenWrt procd) and `snishaper.service` (systemd). The templates live in `packaging/softrouter/` in the repository.
+
+```bash
+tar -xzf snishaper-softrouter-amd64.tar.gz -C /opt/snishaper
+# OpenWrt (procd)
+cp /opt/snishaper/snishaper.init /etc/init.d/snishaper && chmod +x /etc/init.d/snishaper
+/etc/init.d/snishaper enable && /etc/init.d/snishaper start
+# Debian-style (systemd)
+cp /opt/snishaper/snishaper.service /etc/systemd/system/snishaper.service
+systemctl daemon-reload && systemctl enable --now snishaper
+```
+
+The service scripts run `snishaper --serve` in the foreground; `config/` and `rules/` are read from next to the binary (portable layout). TUN mode requires root.
