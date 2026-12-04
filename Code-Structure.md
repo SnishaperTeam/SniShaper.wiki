@@ -56,7 +56,7 @@ SniShaper/
 │                        #   Evolution、Logs、Connections、Profiles、
 │                        #   Settings、About、Welcome
 │   ├── components/      #   共享层：Modal、ToastProvider、Sidebar、WindowControls、
-│                        #   Tutorial、RuleForm、ECHProfileForm、NAT64ProfileForm
+│                        #   Tutorial、RuleForm、ECHProfileForm、NAT64ProfileForm、Footer
 │   ├── theme/           #   6 套命名主题（default/sniShaper/forest/sunset/ocean/graphite），
 │                        #   各含 light/dark colorScheme；主题 ID 存 settings.json（GetTheme/SetTheme）
 │   ├── i18n/            #   zh / en / ru 三语文案与 useTranslation

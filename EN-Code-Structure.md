@@ -56,7 +56,7 @@ SniShaper/
 │                        #   Evolution, Logs, Connections, Profiles,
 │                        #   Settings, About, Welcome
 │   ├── components/      #   Shared layer: Modal, ToastProvider, Sidebar, WindowControls,
-│                        #   Tutorial, RuleForm, ECHProfileForm, NAT64ProfileForm
+│                        #   Tutorial, RuleForm, ECHProfileForm, NAT64ProfileForm, Footer
 │   ├── theme/           #   6 named themes (default/sniShaper/forest/sunset/ocean/graphite),
 │                        #   each with light/dark colorSchemes; theme ID persisted in settings.json (GetTheme/SetTheme)
 │   ├── i18n/            #   zh / en / ru copy and useTranslation
