@@ -92,3 +92,14 @@ CI 失败时，syntax-review-bot 对该轮**新发一条**诊断评论（`<!-- s
 ## 发版公告的 AI 多语言摘要（`_release_pipeline.yml`）
 
 发布流水线在发版后会向公告服务（`/api/notices`）发布应用内公告。公告正文由 AI 总结：`.github/scripts/generate-notice-summaries.ps1` 用 LLM（优先 `LLM_API_KEY` 指向的 OpenAI 兼容 API，回退本地 Ollama）把发版说明的 Changes 部分总结成中文/英文/俄文三份**纯文本**，写入 `notice-summaries.md`（`## zh` / `## en` / `## ru` 三节）；公告步骤解析该文件分别填入 `body` / `body_en` / `body_ru`。LLM 不可用或输出不合法时自动回退为原始 Changes 文本，公告发布步骤 `continue-on-error`，绝不阻塞发版。
+
+## Winget 提交（`_release_pipeline.yml` 的 winget 任务）
+
+正式版（`channel == release`）发布成功后自动向 microsoft/winget-pkgs 提交（或刷新）winget 清单 PR，脚本 `.github/scripts/submit-winget.ps1`（纯 GitHub API，不 clone）：
+
+- **凭据**：优先 `WINGET_APP_TOKEN`（policy-bot App token，fork `SnishaperTeam/winget-pkgs`），回退 `WINGET_USER_TOKEN`（`FORK_SYNC_TOKEN` classic PAT，fork `dongle-china/winget-pkgs`）；用空 PR 探测（返回 422 即有权建 PR）选第一个可用凭据。
+- **新包 / 更新判定**：以 **microsoft/winget-pkgs 上游**为准（不看 fork）：`manifests/s/SnishaperTeam/SniShaper` 不存在 → 新包 PR（标题 `New package: SnishaperTeam.SniShaper version X`）；存在 → 更新 PR（标题 `SnishaperTeam.SniShaper version X`）。该版本已在上游发布则直接跳过（幂等，重跑安全）。
+- **清单生成**：SHA-256 直接取自发版 API 的 `assets[].digest`；x64/x86/arm64 三个 Inno 安装器（每架构固定 ProductCode）；locale 覆盖 `en-US`（默认）/ `zh-CN` / `ru-RU`，ManifestVersion 1.12.0。本地化文本一律用单引号 YAML 标量输出（文本含 `": "`，纯标量非法，会导致 winget Schema Validation 失败）。
+- **PR 复用**：搜索标题含 snishaper 的 open PR，head 仓库属于当前身份的 fork 才复用（改标题/正文并刷新内容），否则从 fork master 新建分支 + PR（先 merge-upstream 同步 fork）。
+- **单版本约束**：winget 校验要求每个 PR 只含一个版本目录（多版本直接 `ManifestFailure`）；分支上**上游不存在**的旧版本目录会被删除，上游已发布的版本保留（不会出现在 PR diff 里）。
+- **CLA**：轮询 PR 评论最多 15 分钟：policy bot 发 `needsCLA` 模板且尚无 agree 回复时才回 `@microsoft-github-policy-service agree`；已有签署（存在 agree 回复，或 bot 只发校验徽章未要求 CLA）则不回复；超时仅提示，不阻塞发版。
