@@ -22,6 +22,8 @@ SniShaper aims to provide a zero-configuration experience through a modern GUI. 
 - **IP Management**: You can manually update or clear the IP pool if latency spikes occur.
 - **Named IP Pools (v0.5.2+)**: In *Settings → Multi-CDN IP Pools*, add named preferred-IP pools (pool name + IP list), e.g. a `cloudfront` pool for CloudFront sites. The built-in fetch source only covers Cloudflare (managed by the Cloudflare IP Pool card above); pools for other CDNs are manually curated. In the rule editor, toggle the desired pool by name via "Select Named IP Pool"; a rule's `ip_pool` takes precedence over the Cloudflare pool switch. Pools are stored in the `ip_pools` field of `config/settings.json`; `cloudflare` is a reserved name.
 
+**Respect System Hosts (DNS page)**: enable *Respect System Hosts* to consult the OS hosts file before resolving a domain. Mapped names use the hosts address directly without DoH/system DNS, names blocked in hosts (for example mapped to `0.0.0.0` / `127.0.0.1`) stay unresolved, and mapped names bypass proxy rules/upstreams. The behavior also applies under TUN mode (DNS returns the hosts address instead of a fake-ip) and picks up hosts edits without a restart. The switch is stored as `respect_system_hosts` in `config/settings.json`.
+
 ### 5. First-Launch Tutorial
 - After selecting the language on first launch, a spotlight tutorial highlights the real UI elements: you actually click the "Start Proxy" and "System Proxy" buttons and are guided past the rules, certificate, and TUN settings.
 - Once finished (or skipped), a flag is written to the registry at `HKCU\Software\SniShaper` (`tutorial_done`), so the tutorial does not reappear after an app update.

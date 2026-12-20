@@ -26,6 +26,7 @@
 - **Injected behavior**: logging goes through `log.Logger` (defaults to `Nop`; the SniShaper app injects `Std`); the debug switch (formerly `SNISHAPER_ROUTER_DEBUG=1`) is injected via `proxy.WithRouterDebug`.
 - **Product identity injected via `config.Brand`**: `proxy`, `dohresolver` and `subscription` all accept brand options; the zero value falls back to `config.DefaultProductName` (`SniShaper`). The library hardcodes no product name — including the subscription download User-Agent (`clash-verge/v2.0 <product>`). Embedders other than SniShaper should pass their own name explicitly.
 - **Config semantics compatibility**: rule and settings JSON formats and semantics stay consistent with the SniShaper app side.
+- **Respect system hosts**: `ProxyServer.LookupSystemHosts` exposes OS hosts-file lookups (controlled by the `respect_system_hosts` setting), and TUN DNS receives the same lookup through `singtun.Manager.SetHostsLookup`.
 
 ## Developing SniShaper and snishaper-core Together
 

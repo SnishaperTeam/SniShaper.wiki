@@ -26,6 +26,7 @@
 - **注入式行为**：日志经 `log.Logger` 注入（默认 `Nop`，SniShaper 应用注入 `Std`）；调试开关（对应原 `SNISHAPER_ROUTER_DEBUG=1`）经 `proxy.WithRouterDebug` 注入。
 - **产品身份经 `config.Brand` 注入**：`proxy`、`dohresolver`、`subscription` 等包均接受品牌选项；零值回落到 `config.DefaultProductName`（`SniShaper`）。库内不写死产品名——包括订阅下载的 User-Agent（`clash-verge/v2.0 <产品名>`）。嵌入方不是 SniShaper 时应显式传入自己的名字。
 - **配置语义兼容**：规则与设置 JSON 的格式和语义与 SniShaper 应用侧保持一致。
+- **系统 hosts 尊重**：`ProxyServer.LookupSystemHosts` 暴露系统 hosts 映射查询（由设置 `respect_system_hosts` 控制），TUN DNS 通过 `singtun.Manager.SetHostsLookup` 注入同一查询。
 
 ## 同时开发 SniShaper 与 snishaper-core
 
