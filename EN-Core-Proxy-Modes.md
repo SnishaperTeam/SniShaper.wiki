@@ -7,6 +7,8 @@ SniShaper supports 5 proxy modes to handle different network environments and by
 ### 1. Transparent (Direct)
 - **Architecture**: Client -> Optimization Node -> Target Site.
 - **Principle**: Modifies the local DNS resolution or directly connects to the destination IP without terminating the TLS session. Suitable for environments where only DNS poisoning exists.
+- **TTL SNI spoofing**: With `sni_policy=spoof` and a decoy SNI, Direct/Transparent tunnels send a low-TTL decoy ClientHello on the first transmission and then relay the client TLS stream. The client still sees the real site certificate, so no CA certificate is needed (Windows / Linux / Android).
+- **Multi-address dialing**: Multiple candidates use Happy Eyeballs-style dialing with a 250ms stagger, so a slow candidate does not block the connection.
 
 ### 2. MITM (Intermediate)
 - **Architecture**: Client -> SniShaper (CA Decryption) -> Target Site.
